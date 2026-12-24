@@ -1,5 +1,5 @@
 // Số phiên bản: chạy tools/phien-ban.js để tăng, không sửa tay
-const PHIEN_BAN = 12;
+const PHIEN_BAN = 13;
 // Dữ liệu khởi tạo, chỉ dùng ở lần mở đầu tiên. Sau đó sửa ngay trên web.
 const CUA_HANG_MAC_DINH = {
   ten: "DOANH NGHIỆP TƯ NHÂN TUẤN GIANG",
@@ -14,7 +14,7 @@ const CUA_HANG_MAC_DINH = {
 };
 
 // Tin nhắn soạn sẵn khi bấm "Gửi cho khách" trên điện thoại
-const LOI_NHAN = "Cửa hàng Tuấn Giang xin gửi Quý khách bản báo giá sản phẩm. Quý khách cần tư vấn thêm hoặc điều chỉnh, vui lòng nhắn lại cho cửa hàng. Trân trọng cảm ơn!";
+const LOI_NHAN = "Cửa hàng Tuấn Giang xin gửi Quý khách bản báo giá. Trân trọng cảm ơn!";
 
 const NHOM_SAN_PHAM = ["Nhôm kính", "Cửa cuốn", "Cửa tự động", "Cửa thủy lực", "Nhôm đúc", "Phụ kiện"];
 
