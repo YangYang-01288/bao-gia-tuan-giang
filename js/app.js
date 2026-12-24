@@ -420,7 +420,19 @@
   };
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-lam]"); if (b) LAM[b.dataset.lam]?.(b); });
 
+  // Chia nhóm 3 số ngay khi gõ tiền: 3050000 thành 3.050.000. Con trỏ giữ chỗ theo số chữ số nằm sau nó
+  function chiaNhom(o1, xoaLui) {
+    const sau = o1.value.slice(o1.selectionStart).replace(/\D/g, "").length, n = T.docTien(o1.value.replace(/\D/g, "").slice(0, 13));
+    const chu = Number.isNaN(n) ? "" : n.toLocaleString("vi-VN");
+    if (chu === o1.value) return;
+    let vt = chu.length;
+    for (let d = 0; vt > 0 && d < sau; ) if (chu[--vt] !== ".") d++;
+    if (xoaLui && chu[vt - 1] === ".") vt--; // để lần xóa sau ăn vào chữ số, không kẹt ở dấu chấm
+    o1.value = chu;
+    o1.setSelectionRange(vt, vt);
+  }
   document.addEventListener("input", (e) => {
+    if (e.target.matches('[data-o="donGia"],[data-gia],[name="donGia"]')) chiaNhom(e.target, e.inputType === "deleteContentBackward");
     const { o: khoa, i, bg, ve: v } = e.target.dataset;
     if (khoa) { nhap.dong[i][khoa] = e.target.value; capNhatTien(); luuNhap(); }
     else if (bg) { nhap[bg] = e.target.value; capNhatTien(); luuNhap(); }
