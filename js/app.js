@@ -16,6 +16,8 @@
 
   const DAU_CONG = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2"/></svg>';
 
+  const DAU_TRU = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 10h14" stroke="currentColor" stroke-width="2"/></svg>';
+
   let sanPham, cuaHang, daLuu, nhap; // nhap = báo giá đang lập, các ô số giữ nguyên chuỗi người dùng gõ
   let nhom = "Tất cả", hienLoi = false;
   let ve = { url: "", pdf: false, ten: "", sp: "", rong: "", cao: "", sl: "1", donVi: "mm", to: false };
@@ -58,12 +60,14 @@
   };
   const dangLoc = () => sanPham.filter((s) => nhom === "Tất cả" || s.nhom === nhom);
 
+  // Số trên ảnh là tổng số lượng của mọi dòng cùng sản phẩm
+  const tongSl = (id) => T.dinhDangLuong(Math.round(nhap.dong.filter((d) => d.spId === id).reduce((t, d) => t + (T.docSo(d.soLuong) || 0), 0) * 1000) / 1000);
   // Mỗi sản phẩm là một ô kính trong vách, ô cuối cùng tự giãn cho kín hàng
   function manChon() {
     return `<h1 class="an">Chọn sản phẩm cần báo giá</h1>${nutLoc()}
       <div class="vach">${dangLoc().map((s, i) => {
-        const dem = nhap.dong.filter((d) => d.spId === s.id).length;
-        return `<button type="button" class="the${dem ? " da-chon" : ""}" data-lam="them" data-id="${esc(s.id)}"><span class="anh">${anhSp(s, i)}</span><span class="chan-the"><span class="ten">${esc(s.ten)}</span><span class="${s.donGia == null ? "chua-gia" : "gia"}">${giaChu(s)}</span><span class="dau-them">${dem ? `<span class="an">Đã chọn </span>${dem}<span class="an"> lần</span>` : DAU_CONG}</span></span></button>`;
+        const co = nhap.dong.some((d) => d.spId === s.id), m2 = s.cachTinh === "m2", nut = (dau, buoc, viec) => `<button type="button" data-lam="doi-sl" data-sp="${esc(s.id)}" data-buoc="${buoc}" aria-label="${viec} ${esc(s.ten)}" title="${viec}">${dau}</button>`;
+        return `<div class="the${co ? " da-chon" : ""}"><button type="button" class="nut-the" data-lam="them" data-id="${esc(s.id)}"><span class="anh">${anhSp(s, i)}</span><span class="chan-the"><span class="ten">${esc(s.ten)}</span><span class="${s.donGia == null ? "chua-gia" : "gia"}">${giaChu(s)}</span>${co ? (m2 ? '<span class="co-khac">Thêm cỡ khác</span>' : "") : `<span class="dau-them">${DAU_CONG}</span>`}</span></button>${co ? `<div class="bot-them" role="group" aria-label="Số lượng ${esc(s.ten)}">${nut(DAU_TRU, -1, "Bớt 1")}<output data-tong-sl="${esc(s.id)}">${tongSl(s.id)}</output>${nut(DAU_CONG, 1, "Thêm 1")}</div>` : ""}</div>`;
       }).join("")}
       <div class="tha" data-tha><strong>Có bản vẽ?</strong><span>Thả ảnh hoặc file PDF vào đây để nhập kích thước theo bản vẽ.</span><button type="button" class="nut" data-lam="mo-ban-ve">Chọn bản vẽ</button></div></div>`;
   }
@@ -123,6 +127,7 @@
       const sai = { rong: "rộng", cao: "cao", soLuong: "số lượng", donGia: "đơn giá" };
       for (const kh in sai) loiO($(`[data-o="${kh}"]`, goc), (hienLoi && k.loi.includes(sai[kh])) || (lonQua && s[kh] > 30 && (kh === "rong" || kh === "cao")));
     });
+    main.querySelectorAll("[data-tong-sl]").forEach((x) => (x.textContent = tongSl(x.dataset.tongSl)));
     const t = thueSo(), hang = T.tinhTong(nhap.dong.map(doiSo)), kq = T.tinhThue(hang, t || 0);
     loiO($('[data-bg="thue"]', gio), Number.isNaN(t));
     $("[data-hang]", gio).textContent = tien(kq.tienHang);
@@ -151,6 +156,31 @@
     nhap.dong.push({ id: maMoi(), spId: sp.id, ten: sp.ten, cachTinh: sp.cachTinh, donVi: sp.donVi, rong: "", cao: "", soLuong: "1", donGia: sp.donGia == null ? "" : sp.donGia.toLocaleString("vi-VN"), ...kichThuoc });
     hienLoi = false;
     luuNhap();
+  }
+
+  function xoaDong(i) {
+    const [d] = nhap.dong.splice(i, 1);
+    luuNhap(); ve_();
+    const co = d.cachTinh === "m2" && d.rong && d.cao ? ` cỡ ${d.rong} × ${d.cao} m` : "";
+    baoTin(`Đã bỏ ${d.ten.length > 40 ? d.ten.slice(0, 38).trim() + "…" : d.ten}${co}.`, "Hoàn tác", () => { nhap.dong.splice(i, 0, d); luuNhap(); ve_(); });
+  }
+  // Nút cộng, trừ trên ảnh: đổi số lượng của dòng thêm sau cùng, trừ hết thì bỏ dòng đó
+  function doiSl(spId, buoc) {
+    const i = nhap.dong.findLastIndex((d) => d.spId === spId);
+    if (i < 0) return;
+    const moi = Math.round(((T.docSo(nhap.dong[i].soLuong) || 0) + buoc) * 1000) / 1000;
+    if (moi <= 0) {
+      xoaDong(i);
+      const the = $(`[data-lam="them"][data-id="${CSS.escape(spId)}"]`, main);
+      return (the?.parentNode.querySelector(`[data-buoc="${buoc}"]`) || the)?.focus({ preventScroll: true });
+    }
+    nhap.dong[i].soLuong = T.dinhDangLuong(moi);
+    const dong = $(`[data-dong="${i}"]`, gio), ds = $(".ds-dong", gio);
+    $('[data-o="soLuong"]', dong).value = nhap.dong[i].soLuong;
+    capNhatTien(); luuNhap();
+    // Cho thấy dòng nào vừa đổi
+    if (dong.offsetTop < ds.scrollTop || dong.offsetTop + dong.offsetHeight > ds.scrollTop + ds.clientHeight) ds.scrollTop = dong.offsetTop;
+    dong.classList.remove("vua-doi"); void dong.offsetWidth; dong.classList.add("vua-doi");
   }
 
   // ---------- PDF ----------
@@ -328,17 +358,19 @@
       history.replaceState(null, "", "#" + trang + (n === "Tất cả" ? "" : "/" + encodeURIComponent(n))); ve_(); document.querySelector('.loc [aria-pressed="true"]')?.focus(); },
     them: (b) => {
       const sp = sanPham.find((s) => s.id === b.dataset.id);
-      themDong(sp); ve_();
-      const dong = $(`[data-dong="${nhap.dong.length - 1}"]`, gio);
-      if (innerWidth <= 900) return baoTin("Đã thêm vào báo giá.", "Nhập kích thước", () => $("input", gio.querySelector(`[data-dong="${nhap.dong.length - 1}"]`)).focus());
+      let i = nhap.dong.findLastIndex((d) => d.spId === sp.id);
+      const cu = nhap.dong[i];
+      // Bộ, cái: bấm lại là tăng số lượng. Cửa: thêm dòng cho cỡ khác, trừ khi dòng trước còn chưa nhập cỡ
+      if (cu && cu.cachTinh !== "m2") return doiSl(sp.id, 1);
+      const choNhap = cu && !cu.rong && !cu.cao;
+      if (!choNhap) { themDong(sp); ve_(); i = nhap.dong.length - 1; }
+      const dong = $(`[data-dong="${i}"]`, gio);
+      if (innerWidth <= 900) return baoTin(choNhap ? "Sản phẩm này chưa có kích thước." : "Đã thêm vào báo giá.", sp.cachTinh === "m2" ? "Nhập kích thước" : "Xem", () => $("input", $(`[data-dong="${i}"]`, gio))?.focus());
       $(".ds-dong", gio).scrollTop = dong.offsetTop;
       $("input", dong).focus({ preventScroll: true });
     },
-    "xoa-dong": (b) => {
-      const i = +b.dataset.i, [d] = nhap.dong.splice(i, 1);
-      luuNhap(); ve_();
-      baoTin("Đã xóa khỏi báo giá.", "Hoàn tác", () => { nhap.dong.splice(i, 0, d); luuNhap(); ve_(); });
-    },
+    "xoa-dong": (b) => xoaDong(+b.dataset.i),
+    "doi-sl": (b) => doiSl(b.dataset.sp, +b.dataset.buoc),
     "nhan-dong": (b) => {
       const i = +b.dataset.i;
       nhap.dong.splice(i + 1, 0, { ...nhap.dong[i], id: maMoi() });
