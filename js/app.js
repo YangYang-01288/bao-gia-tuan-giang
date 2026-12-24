@@ -26,7 +26,7 @@
   }
 
   const giaChu = (sp) => (sp.donGia == null ? "Chưa nhập giá" : `${tien(sp.donGia)}/${sp.donVi}`);
-  const anhSp = (sp, i = 9) => (sp.anh ? `<img src="${esc(sp.anh)}" alt="" width="480" height="360"${i < 4 ? "" : ' loading="lazy"'}>` : '<span class="khong-anh">Chưa có ảnh</span>');
+  const anhSp = (sp, i = 9) => (sp.anh ? `<img src="${esc(sp.anh)}${sp.anh.startsWith("assets/") ? "?v=" + PHIEN_BAN : ""}" alt="" width="480" height="360"${i < 4 ? "" : ' loading="lazy"'}>` : '<span class="khong-anh">Chưa có ảnh</span>');
 
   // Đổi chuỗi trong ô nhập thành số để tính
   const doiSo = (d) => ({ ...d, rong: T.docSo(d.rong), cao: T.docSo(d.cao), soLuong: T.docSo(d.soLuong), donGia: T.docTien(d.donGia) });
@@ -255,8 +255,7 @@
     ];
     const kieu = { dienThoai: ' type="tel"', thue: ' inputmode="decimal"', taiKhoan: ' spellcheck="false"' };
     return `<div class="dau-muc"><h1>Thông tin cửa hàng</h1></div><div class="hai-cot"><form class="phieu" data-form="cua-hang">${NHOM.map(([ten, ds]) => `<fieldset><legend>${ten}</legend>${ds.map(([k, n, ca]) => `<label class="o${ca ? " ca" : ""}"><span>${n}</span><input name="${k}" value="${esc(cuaHang[k])}" autocomplete="off"${kieu[k] || ""}></label>`).join("")}</fieldset>`).join("")}<div><button class="nut chinh">Lưu thông tin</button></div></form><div>
-      <section class="khoi"><h2>Sao lưu dữ liệu</h2><p>Sản phẩm, giá và báo giá chỉ nằm trong trình duyệt của máy này. Tải file sao lưu để giữ an toàn hoặc chép sang máy khác.</p><div class="nhom-nut"><button type="button" class="nut" data-lam="sao-luu">Tải file sao lưu</button><label class="nut nut-tep">Mở file sao lưu<input type="file" data-khoi-phuc accept="application/json,.json"></label></div></section>
-      <section class="khoi"><h2>Nguồn ảnh minh họa</h2><p>Ảnh có sẵn lấy từ Wikimedia Commons, đã cắt và thu nhỏ, không phải công trình của cửa hàng. Thay ảnh ở trang “Sản phẩm”.</p><ul class="nguon">${NGUON_ANH.map((a) => `<li>${a.anh}: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(a.file)}" target="_blank" rel="noopener">${a.tacGia || "ảnh gốc"}</a>, <a href="${a.link}" target="_blank" rel="noopener">${a.giayPhep}</a></li>`).join("")}</ul></section></div></div>`;
+      <section class="khoi"><h2>Sao lưu dữ liệu</h2><p>Sản phẩm, giá và báo giá chỉ nằm trong trình duyệt của máy này. Tải file sao lưu để giữ an toàn hoặc chép sang máy khác.</p><div class="nhom-nut"><button type="button" class="nut" data-lam="sao-luu">Tải file sao lưu</button><label class="nut nut-tep">Mở file sao lưu<input type="file" data-khoi-phuc accept="application/json,.json"></label></div></section></div></div>`;
   }
 
   function saoLuu() {
@@ -422,7 +421,6 @@
     daLuu = cu[2] ?? [];
     nhap = cu[3] ?? baoGiaMoi();
     if (!nhap.dong.length) nhap.ngay = homNay();
-    $("#so-ban").textContent = "Bản " + PHIEN_BAN;
     ve_();
     xemBanMoi();
   })();
