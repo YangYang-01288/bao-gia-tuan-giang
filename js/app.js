@@ -5,10 +5,11 @@
   const main = $("#noi-dung"), gio = $("#gio"), hopSp = $("#hop-san-pham"), hopPdf = $("#hop-pdf");
   // Mọi chữ do người dùng nhập phải qua esc() trước khi ghép vào HTML
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const tien = (n) => Math.round(n).toLocaleString("vi-VN") + " đ";
+  const tien = (n) => Math.round(n).toLocaleString("vi-VN") + "\u00a0đ"; // dấu cách không ngắt dòng
   const so = (n, le = 2) => n.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: le });
   const maMoi = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const homNay = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-"); };
+  const ngayVn = (n) => new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(n + "T00:00"));
   const DAU_X = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4 16 16M16 4 4 16" stroke="currentColor" stroke-width="2"/></svg>';
 
   const DAU_CHEP = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10H7zM13 4V3H3v10h1"/></svg>';
@@ -25,7 +26,7 @@
   }
 
   const giaChu = (sp) => (sp.donGia == null ? "Chưa nhập giá" : `${tien(sp.donGia)}/${sp.donVi}`);
-  const anhSp = (sp) => (sp.anh ? `<img src="${esc(sp.anh)}" alt="" width="480" height="360" loading="lazy">` : '<span class="khong-anh">Chưa có ảnh</span>');
+  const anhSp = (sp, i = 9) => (sp.anh ? `<img src="${esc(sp.anh)}" alt="" width="480" height="360"${i < 4 ? "" : ' loading="lazy"'}>` : '<span class="khong-anh">Chưa có ảnh</span>');
 
   // Đổi chuỗi trong ô nhập thành số để tính
   const doiSo = (d) => ({ ...d, rong: T.docSo(d.rong), cao: T.docSo(d.cao), soLuong: T.docSo(d.soLuong), donGia: T.docTien(d.donGia) });
@@ -34,11 +35,17 @@
   // ---------- Thông báo ----------
   let hen;
   function baoTin(chu, nut, lam) {
-    clearTimeout(hen);
     const o = $("#thong-bao");
+    // Đưa thông báo lên trên cả hộp thoại đang mở
+    if (o.showPopover) { if (o.matches(":popover-open")) o.hidePopover(); o.showPopover(); }
+    const tat = () => { o.firstChild?.classList.add("di"); hen = setTimeout(() => (o.innerHTML = ""), 200); };
+    const dem = () => { clearTimeout(hen); hen = setTimeout(tat, nut ? 9000 : 5000); };
     o.innerHTML = `<div><span>${esc(chu)}</span>${nut ? `<button type="button">${esc(nut)}</button>` : ""}</div>`;
-    if (nut) $("button", o).onclick = () => { o.innerHTML = ""; lam(); };
-    hen = setTimeout(() => (o.innerHTML = ""), nut ? 9000 : 5000);
+    if (nut) $("button", o).onclick = () => { clearTimeout(hen); o.innerHTML = ""; lam(); };
+    // Đang rê chuột vào thì chưa tắt, để kịp bấm nút
+    o.firstChild.onpointerenter = () => clearTimeout(hen);
+    o.firstChild.onpointerleave = dem;
+    dem();
   }
 
   // ---------- Màn hình: chọn sản phẩm ----------
@@ -51,25 +58,32 @@
 
   function manChon() {
     return `<div class="dau-muc"><h1>Chọn sản phẩm cần báo giá</h1></div>${nutLoc()}
-      <div class="luoi">${dangLoc().map((s) => {
+      <div class="luoi">${dangLoc().map((s, i) => {
         const dem = nhap.dong.filter((d) => d.spId === s.id).length;
-        return `<button type="button" class="the${dem ? " da-chon" : ""}" data-lam="them" data-id="${esc(s.id)}"><span class="anh">${anhSp(s)}</span><span class="ten">${esc(s.ten)}</span><span class="gia">${giaChu(s)}${dem ? `<span class="so-chon">Đã chọn${dem > 1 ? ` ${dem} lần` : ""}</span>` : ""}</span></button>`;
+        return `<button type="button" class="the${dem ? " da-chon" : ""}" data-lam="them" data-id="${esc(s.id)}"><span class="anh">${anhSp(s, i)}${dem ? `<span class="so-chon">Đã chọn${dem > 1 ? ` ${dem} lần` : ""}</span>` : ""}</span><span class="ten">${esc(s.ten)}</span><span class="gia"><span${s.donGia == null ? ' class="phu"' : ""}>${giaChu(s)}</span></span></button>`;
       }).join("")}</div>
       <div class="tha" data-tha><span><strong>Có bản vẽ?</strong> Thả ảnh hoặc file PDF vào đây để nhập kích thước theo bản vẽ.</span><button type="button" class="nut" data-lam="mo-ban-ve">Chọn bản vẽ</button></div>`;
   }
 
   // ---------- Cột báo giá đang lập ----------
   function o(nhan, khoa, giaTri, i, rong = "") {
-    return `<label class="o"${rong ? ` style="flex:${rong}"` : ""}><span>${nhan}</span><input name="${khoa}-${i}" data-o="${khoa}" data-i="${i}" value="${esc(giaTri)}" inputmode="decimal" autocomplete="off"></label>`;
+    return `<label class="o"${rong ? ` style="flex:${rong}"` : ""}><span>${nhan}</span><input name="${khoa}-${i}" data-o="${khoa}" data-i="${i}" value="${esc(giaTri)}" inputmode="decimal" autocomplete="off" aria-describedby="phu-${i}"></label>`;
   }
+  // Khi chưa chọn gì: nhắc cách làm và cho mở nhanh 3 báo giá lưu gần nhất
+  function gioTrong() {
+    const gan = [...daLuu].sort((a, b) => b.ngay.localeCompare(a.ngay)).slice(0, 3);
+    return `<div class="gio-trong"><ol><li>Bấm vào ảnh sản phẩm để thêm vào đây.</li><li>Nhập rộng, cao và số lượng.</li><li>Xem lại rồi tải file PDF gửi khách.</li></ol>
+      ${gan.length ? `<h3>Mở lại báo giá đã lưu</h3>${gan.map((q) => `<button type="button" class="mo-lai" data-lam="mo-bg" data-id="${esc(q.id)}"><span>${esc(q.khach || q.dong[0].ten)}</span><span class="phu">${ngayVn(q.ngay)}</span><strong>${tien(tongCua(q))}</strong></button>`).join("")}` : ""}</div>`;
+  }
+  const tongCua = (q) => T.tinhThue(T.tinhTong(q.dong.map(doiSo)), T.docSo(q.thue) || 0).tongCong;
   function veGio() {
-    const rong = !nhap.dong.length;
+    const rong = !nhap.dong.length, cuon = $(".ds-dong", gio)?.scrollTop || 0;
     gio.innerHTML = `<div class="dau-gio"><h2>Báo giá đang lập</h2>${rong ? "" : '<button type="button" class="nut-chu" data-lam="lam-moi">Báo giá mới</button>'}</div>
-      ${rong ? '<p class="gio-trong">Bấm vào một sản phẩm để thêm vào báo giá.</p>' : ""}
+      ${rong ? gioTrong() : ""}<div class="ds-dong"${rong ? " hidden" : ""}>
       ${nhap.dong.map((d, i) => `<section class="dong" data-dong="${i}"><div class="ten-dong"><strong>${esc(d.ten)}</strong><button type="button" class="nut-x" data-lam="nhan-dong" data-i="${i}" aria-label="Nhân đôi ${esc(d.ten)}" title="Nhân đôi dòng">${DAU_CHEP}</button><button type="button" class="nut-x" data-lam="xoa-dong" data-i="${i}" aria-label="Xóa ${esc(d.ten)}">${DAU_X}</button></div>
         <div class="hang-o">${d.cachTinh === "m2" ? o("Rộng (m)", "rong", d.rong, i, "1 1 64px") + o("Cao (m)", "cao", d.cao, i, "1 1 64px") : ""}${o(d.cachTinh === "m2" ? "Số lượng" : `Số lượng (${esc(d.donVi)})`, "soLuong", d.soLuong, i, "1 1 64px")}${o(`Đơn giá (đ/${esc(d.donVi)})`, "donGia", d.donGia, i, "2 1 120px")}</div>
-        <div class="ket-qua"><span class="phu" data-phu></span><strong data-tien></strong></div></section>`).join("")}
-      <details${rong ? " hidden" : ""}${nhap.khach ? " open" : ""}><summary>Ngày và tên khách</summary><div class="hang-o"><label class="o" style="flex:1 1 140px"><span>Ngày báo giá</span><input type="date" name="ngay" data-bg="ngay" value="${esc(nhap.ngay)}" required></label><label class="o" style="flex:1 1 140px"><span>Tên khách (nếu có)</span><input name="khach" data-bg="khach" value="${esc(nhap.khach)}" autocomplete="off"></label></div></details>
+        <div class="ket-qua"><span class="phu" id="phu-${i}" data-phu></span><strong data-tien></strong></div></section>`).join("")}
+      <details${nhap.khach ? " open" : ""}><summary>Ngày và tên khách</summary><div class="hang-o"><label class="o" style="flex:1 1 140px"><span>Ngày báo giá</span><input type="date" name="ngay" data-bg="ngay" value="${esc(nhap.ngay)}" required></label><label class="o" style="flex:1 1 140px"><span>Tên khách (nếu có)</span><input name="khach" data-bg="khach" value="${esc(nhap.khach)}" autocomplete="off"></label></div></details></div>
       <div class="tong"${rong ? " hidden" : ""}>
         <div><span>Cộng tiền hàng</span><span data-hang></span></div>
         <div><label>Thuế GTGT (%)<input class="o-thue" name="thue" data-bg="thue" value="${esc(nhap.thue)}" inputmode="decimal" autocomplete="off"></label><span data-thue></span></div>
@@ -77,6 +91,7 @@
         <div class="nhom-nut"><button type="button" class="nut chinh" data-lam="xem-pdf">Xem và tải PDF</button><button type="button" class="nut" data-lam="luu">Lưu</button></div>
       </div>`;
     capNhatTien();
+    $(".ds-dong", gio).scrollTop = cuon;
   }
 
   // Chỉ cập nhật các con số, không vẽ lại ô nhập để con trỏ không bị nhảy
@@ -138,7 +153,7 @@
       await napThuVien();
       const url = URL.createObjectURL(await XuatPdf.tao(bg, cuaHang));
       const ten = ["Bao-gia", khongDau(bg.khach), bg.ngay].filter(Boolean).join("-") + ".pdf";
-      hopPdf.innerHTML = `<div class="dau-hop"><h2>Xem trước báo giá</h2><div class="nhom-nut"><a class="nut chinh" style="display:grid;place-items:center;text-decoration:none" href="${url}" download="${esc(ten)}">Tải file PDF</a><button type="button" class="nut-x" data-lam="dong-hop" aria-label="Đóng">${DAU_X}</button></div></div><iframe src="${url}" title="Báo giá dạng PDF"></iframe>`;
+      hopPdf.innerHTML = `<div class="dau-hop"><h2>Xem trước báo giá</h2><div class="nhom-nut"><a class="nut chinh" href="${url}" download="${esc(ten)}">Tải file PDF</a><button type="button" class="nut-x" data-lam="dong-hop" aria-label="Đóng">${DAU_X}</button></div></div><iframe src="${url}" title="Báo giá dạng PDF"></iframe>`;
       hopPdf.onclose = () => { hopPdf.innerHTML = ""; setTimeout(() => URL.revokeObjectURL(url), 60000); };
       hopPdf.showModal();
     } catch (e) {
@@ -151,7 +166,7 @@
   // ---------- Màn hình: quản lý sản phẩm ----------
   function manSanPham() {
     return `<div class="dau-muc"><h1>Sản phẩm và đơn giá</h1><button type="button" class="nut chinh" data-lam="sua-sp" data-id="">Thêm sản phẩm</button></div>${nutLoc()}
-      <div class="luoi">${dangLoc().map((s) => `<article class="the-quan-ly"><div class="the"><span class="anh">${anhSp(s)}</span><span class="ten">${esc(s.ten)}</span><span class="gia">${giaChu(s)}</span></div><button type="button" class="nut" data-lam="sua-sp" data-id="${esc(s.id)}" aria-label="Sửa ${esc(s.ten)}">Sửa giá, ảnh</button></article>`).join("") || "<p>Chưa có sản phẩm nào. Bấm “Thêm sản phẩm” để bắt đầu.</p>"}</div>`;
+      <div class="luoi">${dangLoc().map((s, i) => `<article class="the-quan-ly"><div class="the"><span class="anh">${anhSp(s, i)}</span><span class="ten">${esc(s.ten)}</span><span class="gia"><span${s.donGia == null ? ' class="phu"' : ""}>${giaChu(s)}</span></span></div><button type="button" class="nut" data-lam="sua-sp" data-id="${esc(s.id)}" aria-label="Sửa ${esc(s.ten)}">Sửa giá, ảnh</button></article>`).join("") || "<p>Chưa có sản phẩm nào. Bấm “Thêm sản phẩm” để bắt đầu.</p>"}</div>`;
   }
 
   let anhMoi; // undefined = giữ ảnh cũ
@@ -165,7 +180,7 @@
           <label class="o" style="flex:1 1 180px"><span>Cách tính tiền</span><select name="cachTinh"><option value="m2"${s.cachTinh === "m2" ? " selected" : ""}>Theo m² (rộng × cao)</option><option value="donvi"${s.cachTinh === "m2" ? "" : " selected"}>Theo bộ, cái, mét dài…</option></select></label></div>
         <div class="hang-o"><label class="o" style="flex:1 1 180px"><span>Đơn giá (đ)</span><input name="donGia" inputmode="numeric" value="${s.donGia == null ? "" : s.donGia.toLocaleString("vi-VN")}" autocomplete="off"></label>
           <label class="o" style="flex:1 1 180px" data-dv${s.cachTinh === "m2" ? " hidden" : ""}><span>Đơn vị</span><input name="donVi" list="ds-dv" value="${esc(s.cachTinh === "m2" ? "bộ" : s.donVi)}" autocomplete="off"></label></div>
-        <div class="hang-o" style="align-items:center"><img class="xem-anh" src="${esc(s.anh)}" alt="Ảnh đang dùng" width="120" height="90"${s.anh ? "" : " hidden"}><label class="o" style="flex:1 1 220px"><span>Ảnh sản phẩm</span><input type="file" name="tep" accept="image/jpeg,image/png,image/webp"></label></div>
+        <div class="hang-o" style="align-items:center"><img class="xem-anh" src="${esc(s.anh)}" alt="Ảnh đang dùng" width="120" height="90"${s.anh ? "" : " hidden"}><label class="nut nut-tep">${s.anh ? "Đổi ảnh" : "Chọn ảnh"}<input type="file" name="tep" accept="image/jpeg,image/png,image/webp"></label><span class="phu">Ảnh JPG, PNG hoặc WebP</span></div>
       </div><div class="chan-hop">${id ? '<button type="button" class="nut xoa" data-lam="xoa-sp">Xóa sản phẩm</button>' : "<span></span>"}<button class="nut chinh">Lưu sản phẩm</button></div></form>`;
     hopSp.showModal();
   }
@@ -193,15 +208,15 @@
   function manBanVe() {
     const ds = sanPham.filter((s) => s.cachTinh === "m2");
     if (!ds.some((s) => s.id === ve.sp)) ve.sp = ds[0]?.id || "";
-    const chon = `<label class="nut" style="display:inline-grid;place-items:center;cursor:pointer;position:relative">${ve.url ? "Đổi bản vẽ" : "Chọn ảnh hoặc PDF"}<input type="file" data-ve-tep accept="image/*,application/pdf" style="position:absolute;inset:0;opacity:0;height:100%;cursor:pointer"></label>`;
+    const chon = `<label class="nut nut-tep">${ve.url ? "Đổi bản vẽ" : "Chọn ảnh hoặc PDF"}<input type="file" data-ve-tep accept="image/*,application/pdf"></label>`;
     return `<div class="dau-muc"><div><h1>Nhập kích thước từ bản vẽ</h1><p class="phu">Web chưa tự đọc số trên bản vẽ. Bạn nhìn bản vẽ và gõ kích thước, web tính m².</p></div>${ve.url ? chon : ""}</div>
       ${ve.url ? `<div class="ban-ve"><div class="man-ve${ve.to ? " to" : ""}">${ve.pdf ? `<iframe src="${ve.url}" title="Bản vẽ ${esc(ve.ten)}"></iframe>` : `<button type="button" class="phong" data-lam="phong" aria-label="Phóng to hoặc thu nhỏ bản vẽ"><img src="${ve.url}" alt="Bản vẽ ${esc(ve.ten)}"></button>`}</div>
         <form class="nhap-ve" data-form="ban-ve"><label class="o"><span>Sản phẩm</span><select name="sp" data-ve="sp">${ds.map((s) => `<option value="${esc(s.id)}"${s.id === ve.sp ? " selected" : ""}>${esc(s.ten)}</option>`).join("")}</select></label>
           <label class="o"><span>Đơn vị ghi trên bản vẽ</span><select name="donVi" data-ve="donVi">${["mm", "cm", "m"].map((d) => `<option${d === ve.donVi ? " selected" : ""}>${d}</option>`).join("")}</select></label>
           <div class="hang-o">${[["Rộng", "rong"], ["Cao", "cao"], ["Số lượng", "sl"]].map(([n, k]) => `<label class="o"><span>${n}</span><input name="${k}" data-ve="${k}" value="${esc(ve[k])}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div>
           <div><span class="phu">Diện tích</span><div class="dien-tich" data-dt></div><span class="phu" data-dt-phu></span></div>
-          <button class="nut chinh">Thêm vào báo giá</button><a href="#chon" style="color:var(--xanh)">Xem báo giá đang lập (<span data-dem>${nhap.dong.length}</span>)</a></form></div>`
-        : `<div class="tha" data-tha style="margin:0;padding:72px 24px;justify-content:center;text-align:center;flex-direction:column"><span><strong>Thả ảnh hoặc file PDF bản vẽ vào đây</strong><br><span class="phu">Bản vẽ chỉ mở trên máy này, không gửi đi đâu.</span></span>${chon}</div>`}`;
+          <button class="nut chinh">Thêm vào báo giá</button><a class="lien-ket" href="#chon">Xem báo giá đang lập (<span data-dem>${nhap.dong.length}</span>)</a></form></div>`
+        : `<div class="tha to" data-tha><span><strong>Thả ảnh hoặc file PDF bản vẽ vào đây</strong><br><span class="phu">Bản vẽ chỉ mở trên máy này, không gửi đi đâu.</span></span>${chon}</div>`}`;
   }
   const HE_SO = { mm: 1000, cm: 100, m: 1 };
   function kichThuocVe() {
@@ -227,17 +242,21 @@
   // ---------- Màn hình: đã lưu ----------
   function manDaLuu() {
     return `<div class="dau-muc"><h1>Báo giá đã lưu</h1></div>${daLuu.length ? `<table class="bang"><thead><tr><th scope="col">Ngày</th><th scope="col">Nội dung</th><th scope="col" class="so">Tổng cộng</th><th scope="col"><span hidden>Thao tác</span></th></tr></thead><tbody>${[...daLuu].sort((a, b) => b.ngay.localeCompare(a.ngay)).map((q) => {
-      const t = T.tinhThue(T.tinhTong(q.dong.map(doiSo)), T.docSo(q.thue) || 0).tongCong;
-      return `<tr><td>${q.ngay.split("-").reverse().join("/")}</td><td>${q.khach ? `<strong>${esc(q.khach)}</strong><br>` : ""}${esc(q.dong[0].ten)}${q.dong.length > 1 ? ` <span class="phu">và ${q.dong.length - 1} mục khác</span>` : ""}</td><td class="so"><strong>${tien(t)}</strong></td><td><div class="nhom-nut" style="justify-content:flex-end;flex-wrap:nowrap"><button type="button" class="nut" data-lam="mo-bg" data-id="${esc(q.id)}">Mở</button><button type="button" class="nut" data-lam="chep-bg" data-id="${esc(q.id)}">Tạo bản sao</button><button type="button" class="nut-x" data-lam="xoa-bg" data-id="${esc(q.id)}" aria-label="Xóa báo giá">${DAU_X}</button></div></td></tr>`;
-    }).join("")}</tbody></table>` : '<p class="phu">Chưa có báo giá nào. Lập báo giá rồi bấm “Lưu” để xem lại ở đây.</p>'}`;
+      return `<tr><td>${ngayVn(q.ngay)}</td><td>${q.khach ? `<strong>${esc(q.khach)}</strong><br>` : ""}${esc(q.dong[0].ten)}${q.dong.length > 1 ? ` <span class="phu">và ${q.dong.length - 1} mục khác</span>` : ""}</td><td class="so"><strong>${tien(tongCua(q))}</strong></td><td><div class="nhom-nut" style="justify-content:flex-end;flex-wrap:nowrap"><button type="button" class="nut" data-lam="mo-bg" data-id="${esc(q.id)}">Mở</button><button type="button" class="nut" data-lam="chep-bg" data-id="${esc(q.id)}">Tạo bản sao</button><button type="button" class="nut-x" data-lam="xoa-bg" data-id="${esc(q.id)}" aria-label="Xóa báo giá">${DAU_X}</button></div></td></tr>`;
+    }).join("")}</tbody></table>` : '<div class="trong"><p>Chưa có báo giá nào. Lập báo giá rồi bấm “Lưu” để xem lại ở đây.</p><a class="nut chinh" href="#chon">Lập báo giá</a></div>'}`;
   }
 
   // ---------- Màn hình: cửa hàng ----------
   function manCuaHang() {
-    const ds = [["ten", "Tên doanh nghiệp ở đầu báo giá"], ["tenGoi", "Tên trong câu gửi khách"], ["diaChi", "Địa chỉ"], ["dienThoai", "Số điện thoại"], ["taiKhoan", "Số tài khoản và ngân hàng"], ["chuTaiKhoan", "Chủ tài khoản"], ["noiLap", "Nơi lập báo giá"], ["baoGom", "Giá đã bao gồm"], ["thue", "Thuế GTGT mặc định (%)"]];
-    return `<div class="dau-muc"><h1>Thông tin cửa hàng</h1></div><form class="phieu" data-form="cua-hang">${ds.map(([k, n]) => `<label class="o"><span>${n}</span><input name="${k}" value="${esc(cuaHang[k])}" autocomplete="off"></label>`).join("")}<div><button class="nut chinh">Lưu thông tin</button></div></form>
-      <section class="khoi"><h2>Sao lưu dữ liệu</h2><p>Sản phẩm, giá và báo giá chỉ nằm trong trình duyệt của máy này. Tải file sao lưu để giữ an toàn hoặc chép sang máy khác.</p><div class="nhom-nut"><button type="button" class="nut" data-lam="sao-luu">Tải file sao lưu</button><label class="nut" style="display:inline-grid;place-items:center;cursor:pointer;position:relative">Mở file sao lưu<input type="file" data-khoi-phuc accept="application/json,.json" style="position:absolute;inset:0;opacity:0;height:100%;cursor:pointer"></label></div></section>
-      <section class="khoi"><h2>Nguồn ảnh minh họa</h2><p>Ảnh có sẵn lấy từ Wikimedia Commons, đã cắt và thu nhỏ, không phải công trình của cửa hàng. Thay ảnh ở trang “Sản phẩm”.</p><ul class="nguon">${NGUON_ANH.map((a) => `<li>${a.anh}: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(a.file)}" target="_blank" rel="noopener">${a.tacGia || "ảnh gốc"}</a>, <a href="${a.link}" target="_blank" rel="noopener">${a.giayPhep}</a></li>`).join("")}</ul></section>`;
+    const NHOM = [
+      ["Đầu báo giá", [["ten", "Tên doanh nghiệp ở đầu báo giá"], ["tenGoi", "Tên trong câu gửi khách"], ["diaChi", "Địa chỉ", "ca"], ["dienThoai", "Số điện thoại"], ["noiLap", "Nơi lập báo giá"]]],
+      ["Nhận chuyển khoản", [["taiKhoan", "Số tài khoản và ngân hàng"], ["chuTaiKhoan", "Chủ tài khoản"]]],
+      ["Giá và thuế", [["baoGom", "Giá đã bao gồm"], ["thue", "Thuế GTGT mặc định (%)"]]],
+    ];
+    const kieu = { dienThoai: ' type="tel"', thue: ' inputmode="decimal"', taiKhoan: ' spellcheck="false"' };
+    return `<div class="dau-muc"><h1>Thông tin cửa hàng</h1></div><div class="hai-cot"><form class="phieu" data-form="cua-hang">${NHOM.map(([ten, ds]) => `<fieldset><legend>${ten}</legend>${ds.map(([k, n, ca]) => `<label class="o${ca ? " ca" : ""}"><span>${n}</span><input name="${k}" value="${esc(cuaHang[k])}" autocomplete="off"${kieu[k] || ""}></label>`).join("")}</fieldset>`).join("")}<div><button class="nut chinh">Lưu thông tin</button></div></form><div>
+      <section class="khoi"><h2>Sao lưu dữ liệu</h2><p>Sản phẩm, giá và báo giá chỉ nằm trong trình duyệt của máy này. Tải file sao lưu để giữ an toàn hoặc chép sang máy khác.</p><div class="nhom-nut"><button type="button" class="nut" data-lam="sao-luu">Tải file sao lưu</button><label class="nut nut-tep">Mở file sao lưu<input type="file" data-khoi-phuc accept="application/json,.json"></label></div></section>
+      <section class="khoi"><h2>Nguồn ảnh minh họa</h2><p>Ảnh có sẵn lấy từ Wikimedia Commons, đã cắt và thu nhỏ, không phải công trình của cửa hàng. Thay ảnh ở trang “Sản phẩm”.</p><ul class="nguon">${NGUON_ANH.map((a) => `<li>${a.anh}: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(a.file)}" target="_blank" rel="noopener">${a.tacGia || "ảnh gốc"}</a>, <a href="${a.link}" target="_blank" rel="noopener">${a.giayPhep}</a></li>`).join("")}</ul></section></div></div>`;
   }
 
   function saoLuu() {
@@ -262,7 +281,9 @@
   // ---------- Vẽ màn hình theo địa chỉ ----------
   const MAN = { chon: manChon, "san-pham": manSanPham, "ban-ve": manBanVe, "da-luu": manDaLuu, "cua-hang": manCuaHang };
   function ve_() {
-    const ma = MAN[location.hash.slice(1)] ? location.hash.slice(1) : "chon";
+    // Địa chỉ dạng #chon/Cửa cuốn: phần sau dấu / là nhóm đang lọc
+    const [trang, loc = ""] = location.hash.slice(1).split("/"), ma = MAN[trang] ? trang : "chon";
+    try { nhom = decodeURIComponent(loc) || "Tất cả"; } catch { nhom = "Tất cả"; }
     document.querySelectorAll("nav a").forEach((a) => (a.hash === "#" + ma ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     main.innerHTML = MAN[ma]();
     gio.hidden = ma !== "chon";
@@ -278,13 +299,15 @@
 
   // ---------- Sự kiện ----------
   const LAM = {
-    loc: (b) => { nhom = b.dataset.nhom; ve_(); document.querySelector('.loc [aria-pressed="true"]')?.focus(); },
+    loc: (b) => {
+      const n = b.dataset.nhom, trang = location.hash.slice(1).split("/")[0] || "chon";
+      history.replaceState(null, "", "#" + trang + (n === "Tất cả" ? "" : "/" + encodeURIComponent(n))); ve_(); document.querySelector('.loc [aria-pressed="true"]')?.focus(); },
     them: (b) => {
       const sp = sanPham.find((s) => s.id === b.dataset.id);
       themDong(sp); ve_();
       const dong = $(`[data-dong="${nhap.dong.length - 1}"]`, gio);
       if (innerWidth <= 900) return baoTin("Đã thêm vào báo giá.", "Nhập kích thước", () => $("input", gio.querySelector(`[data-dong="${nhap.dong.length - 1}"]`)).focus());
-      gio.scrollTop = dong.offsetTop - 80;
+      $(".ds-dong", gio).scrollTop = dong.offsetTop;
       $("input", dong).focus({ preventScroll: true });
     },
     "xoa-dong": (b) => {
@@ -314,7 +337,7 @@
     },
     "mo-ban-ve": () => (location.hash = "#ban-ve"),
     phong: () => { ve.to = !ve.to; $(".man-ve").classList.toggle("to", ve.to); },
-    "mo-bg": (b) => { if (moBaoGia(structuredClone(daLuu.find((q) => q.id === b.dataset.id)))) location.hash = "#chon"; },
+    "mo-bg": (b) => { if (moBaoGia(structuredClone(daLuu.find((q) => q.id === b.dataset.id)))) { if (gio.hidden) location.hash = "#chon"; else ve_(); } },
     "chep-bg": (b) => { if (moBaoGia({ ...structuredClone(daLuu.find((q) => q.id === b.dataset.id)), id: maMoi(), ngay: homNay() })) location.hash = "#chon"; },
     "xoa-bg": (b) => {
       const i = daLuu.findIndex((q) => q.id === b.dataset.id), [q] = daLuu.splice(i, 1);
