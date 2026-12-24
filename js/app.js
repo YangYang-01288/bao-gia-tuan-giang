@@ -211,7 +211,7 @@
       if (laDt()) {
         hopPdf.className = "";
         hopPdf.innerHTML = `<div class="dau-hop"><h2>Báo giá đã sẵn sàng</h2><button type="button" class="nut-x" data-lam="dong-hop" aria-label="Đóng">${DAU_X}</button></div><div class="than-hop"><p>${bg.khach ? `${esc(bg.khach)}<br>` : ""}<strong class="dien-tich">${tien(tongCua(nhap))}</strong></p>${guiDuoc ? '<button type="button" class="nut chinh" data-gui>Gửi cho khách</button>' : ""}<a class="nut${guiDuoc ? "" : " chinh"}" href="${url}" download="${esc(ten)}">Tải file PDF</a><a class="nut" href="${url}" target="_blank" rel="noopener">Mở xem thử</a></div>`;
-        if (guiDuoc) $("[data-gui]", hopPdf).onclick = () => navigator.share({ files: [tep], title: "Báo giá" }).catch((e) => { if (e.name !== "AbortError") baoTin("Không mở được mục gửi. Hãy tải file rồi gửi."); });
+        if (guiDuoc) $("[data-gui]", hopPdf).onclick = () => navigator.share({ files: [tep], text: LOI_NHAN }).catch((e) => { if (e.name !== "AbortError") baoTin("Không mở được mục gửi. Hãy tải file rồi gửi."); });
       } else hopPdf.className = "rong", hopPdf.innerHTML = `<div class="dau-hop"><h2>Xem trước báo giá</h2><div class="nhom-nut"><a class="nut chinh" href="${url}" download="${esc(ten)}">Tải file PDF</a><button type="button" class="nut-x" data-lam="dong-hop" aria-label="Đóng">${DAU_X}</button></div></div><iframe src="${url}" title="Báo giá dạng PDF"></iframe>`;
       hopPdf.onclose = () => { hopPdf.innerHTML = ""; setTimeout(() => URL.revokeObjectURL(url), 60000); };
       hopPdf.showModal();
