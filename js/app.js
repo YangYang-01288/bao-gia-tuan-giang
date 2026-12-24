@@ -432,7 +432,13 @@
     o1.setSelectionRange(vt, vt);
   }
   document.addEventListener("input", (e) => {
-    if (e.target.matches('[data-o="donGia"],[data-gia],[name="donGia"]')) chiaNhom(e.target, e.inputType === "deleteContentBackward");
+    if (e.target.matches('[data-o="donGia"],[data-gia],[name="donGia"]')) {
+      chiaNhom(e.target, e.inputType === "deleteContentBackward");
+      e.target.dataset.choBao = "1";
+      // Bảng giá: lưu ngay từng lần gõ, đóng trang đột ngột cũng không mất
+      const sp = sanPham.find((s) => s.id === e.target.dataset.gia);
+      if (sp) luuGia(sp, T.docTien(e.target.value));
+    }
     const { o: khoa, i, bg, ve: v } = e.target.dataset;
     if (khoa) { nhap.dong[i][khoa] = e.target.value; capNhatTien(); luuNhap(); }
     else if (bg) { nhap[bg] = e.target.value; capNhatTien(); luuNhap(); }
@@ -446,8 +452,11 @@
     const ds = [...document.querySelectorAll(t.dataset.o ? "#gio [data-o]" : "[data-gia]")], sau = ds[ds.indexOf(t) + 1];
     if (sau) { sau.focus(); sau.select(); } else if (t.dataset.o) $('[data-lam="xem-pdf"]', gio).focus(); else t.blur();
   });
+  // Web tự sửa số trong ô nên có trình duyệt không báo "change" khi rời ô: tự báo thay
+  document.addEventListener("focusout", (e) => { if (e.target.dataset?.choBao) e.target.dispatchEvent(new Event("change", { bubbles: true })); });
   document.addEventListener("change", async (e) => {
     const t = e.target;
+    delete t.dataset.choBao;
     if ("veTep" in t.dataset) nhanBanVe(t.files[0]);
     else if ("khoiPhuc" in t.dataset) { if (t.files[0]) await khoiPhuc(t.files[0]); t.value = ""; }
     else if (t.name === "cachTinh") $("[data-dv]", hopSp).hidden = t.value === "m2";
