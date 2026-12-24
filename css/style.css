@@ -45,6 +45,7 @@ main{padding:28px 32px 48px}
 .mot-cot main{max-width:1240px;width:100%;margin:0 auto}
 .dau-muc{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:16px;min-height:48px}
 .phu{color:var(--chu-phu)}
+.ngan{display:none!important}
 
 .nut{white-space:nowrap;display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--xanh);border-radius:var(--bo);text-decoration:none;text-align:center;background:#fff;color:var(--xanh);font-size:15px;font-weight:600}
 .nut.chinh{min-height:48px;border-color:var(--vang);background:var(--vang);color:#14232C;font-size:16px}
@@ -193,27 +194,57 @@ dialog::backdrop{background:rgba(20,35,44,.6)}
 @media(min-width:901px){.man-chon #thong-bao{right:432px;max-width:calc(100vw - 464px)}}
 @media(min-width:1640px){.vach{--cot:4}}
 @media(max-width:1180px){.vach{--cot:2}.khung{grid-template-columns:minmax(0,1fr) 400px}.man-chon main{padding-left:20px;padding-right:20px}.hai-cot{gap:32px}.bang-gia li{grid-template-columns:88px minmax(0,1fr) 220px auto;gap:14px}}
+/* Điện thoại. .dai / .ngan: chữ cho máy tính / chữ cho điện thoại */
 @media(max-width:900px){
+  .dai{display:none!important}.ngan{display:inline!important}.nut.ngan{display:inline-grid!important}.nut-x.ngan{display:grid!important}
   .khung,.ban-ve,.hai-cot{grid-template-columns:minmax(0,1fr)}
-  .man-chon .khung{display:block}
-  #gio{position:static;height:auto;border:0;padding:0 16px;scroll-margin-top:0}.dau-gio,.ds-dong,.tong,.tong .tong-cong{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}.gio-trong{padding-bottom:24px}
-  main,.man-chon main{padding:16px}
-  .dau-trang{padding:12px 0 0;position:static}.logo{margin-left:16px}
-  /* Menu và bộ lọc nằm trên một hàng, vuốt ngang */
-  .dau-trang nav,.man-chon .loc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .dau-trang nav{width:100%;gap:0 14px;padding:0 12px}.dau-trang nav a{min-height:44px;flex:none}
-  .man-chon .loc{margin:0 -16px 12px;padding:0 16px}.loc button{flex:none}
-  .dau-trang :focus-visible,.man-chon .loc :focus-visible{outline-offset:-3px}
+  .man-chon .khung{display:flex;flex-direction:column;min-height:calc(100dvh - 85px)}.man-chon main{flex:1 0 auto}
+  main,.man-chon main{padding:14px 16px 20px}
   h1{font-size:28px}
-  .chan-the{padding:10px}.the .gia{font-size:19px}
-  .the .dau-them{position:absolute;top:8px;right:8px;background:#fff} .the .co-khac{grid-column:1/-1;line-height:1.4}
-  body:has(#thanh-duoi:not([hidden])) #thong-bao{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .dau-trang{padding:10px 0 0;position:static}.logo{margin-left:14px}
+  .dau-trang nav{flex-wrap:nowrap;width:100%;justify-content:space-between;gap:0;padding:0 6px}
+  .dau-trang nav a{min-height:46px;padding:0 6px;font-size:15px;white-space:nowrap}
+  .loc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}.man-chon .loc{margin-bottom:12px}.loc button{flex:none}
+  .dau-trang :focus-visible,.loc :focus-visible{outline-offset:-3px}
+  .chan-the{padding:10px;gap:4px 8px}.the .gia{font-size:19px}
+  .the .dau-them{position:absolute;top:8px;right:8px;width:36px;height:36px;background:#fff} .the .co-khac{grid-column:1/-1;line-height:1.4}
+  .bot-them{top:6px;right:6px}
+  .vach .tha{padding:16px}
+
+  /* Báo giá là màn hình riêng, phủ kín điện thoại */
+  #gio{display:none;position:static;height:var(--cao,100dvh);border:0;padding:0 16px}
+  .mo-gio .dau-trang,.mo-gio main,.mo-gio #thanh-duoi{display:none}.mo-gio #gio{display:flex}
+  .dau-gio,.ds-dong,.tong,.tong .tong-cong{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+  .dau-gio{gap:4px;padding-left:4px;padding-right:10px}.dau-gio h2{flex:1;font-size:21px}
+  .them-khac{width:100%;margin:2px 0 10px}
+  .gui .o{flex:0 0 150px}.gui .khach{flex:1 1 110px}
+  .tong{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .tong .tong-cong strong:last-child{font-size:32px}
+  /* Đang gõ kích thước, giá: chỉ giữ dòng tổng để còn chỗ cho danh sách trên bàn phím */
+  #gio:has(.ds-dong input:focus) .tong{padding-top:0;padding-bottom:0}
+  #gio:has(.ds-dong input:focus) .tong>:not(.tong-cong){display:none}
+  #gio:has(.ds-dong input:focus) .tong-cong{margin-top:0}
+  .mo-gio #thong-bao{inset:64px 0 auto}
+
   #thanh-duoi{display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;bottom:0;z-index:4;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--vang-nhat)}
-  #thanh-duoi span{font-size:14px;line-height:1.3}#thanh-duoi strong{display:block;font:600 25px/1.15 var(--so)}
-  .bang-gia li{grid-template-columns:72px minmax(0,1fr);gap:10px 14px}.bang-gia .o-gia,.bang-gia .nut{grid-column:1/-1}
-  .man-ve{height:55vh}
-  .bang thead{display:none}.bang tr{display:block;padding:12px 0;border-bottom:1px solid var(--vien)}.bang td{display:block;border:0;padding:2px 0}.bang .so{text-align:left}
+  #thanh-duoi span{font-size:14px;line-height:1.3}#thanh-duoi strong{display:block;font:600 25px/1.15 var(--so);white-space:nowrap}
+  .man-chon:not(.mo-gio):has(#thanh-duoi:not([hidden])) #thong-bao{bottom:calc(80px + env(safe-area-inset-bottom))}
+  #thong-bao button{min-height:44px;flex:none}
+
+  .dau-muc{margin-bottom:14px}
+  .bang-gia li{grid-template-columns:72px minmax(0,1fr) auto;gap:8px 12px;padding:12px 0}
+  .bang-gia .ten{grid-column:2/-1}.bang-gia .o-gia{grid-column:1/3;gap:8px}.o-gia span{width:auto;min-width:42px}
+  /* Giữ bản vẽ ở trên khi cuộn tới các ô nhập */
+  .ban-ve{gap:16px}.man-ve{height:38dvh;position:sticky;top:0;z-index:2}
+  .tha.to{min-height:46dvh}.tha.to .nut{width:min(100%,260px)}
+  .bang,.bang tbody{display:block}.bang thead{display:none}.bang tr{display:block;padding:14px 0;border-bottom:1px solid var(--vien)}.bang td{display:block;border:0;padding:2px 0}.bang .so{text-align:left}
+  .bang .nhom-nut{justify-content:flex-start!important;margin-top:6px}
+  .phieu .nut.chinh,.chan-hop .nut.chinh{flex:1}
+  .khoi .nut{flex:1 1 140px}
 }
+/* Điện thoại xoay ngang: màn hình quá thấp nên cho cả báo giá cuộn */
+@media(min-width:500px) and (max-width:900px) and (max-height:480px){#gio{height:auto;min-height:100dvh}.ds-dong{flex:none;overflow:visible}.man-ve{height:60dvh}}
+@media(max-width:360px){.dau-trang nav a{font-size:14px;padding:0 3px}.the .gia{font-size:17px}.than-dong{grid-template-columns:56px minmax(0,1fr);gap:10px}.hinh{height:56px}.hinh svg,.hinh img{width:56px;height:56px}.nut-chu{padding:0}.tong .tong-cong strong:last-child{font-size:28px}}
 @media(max-width:520px){.phieu fieldset{grid-template-columns:1fr}}
 
 /* Rê chuột: chỉ bật trên máy có chuột, tránh dính màu khi chạm trên điện thoại */
