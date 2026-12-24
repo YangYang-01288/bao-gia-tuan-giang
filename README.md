@@ -4,7 +4,9 @@ Web nội bộ để chọn sản phẩm, nhập kích thước và xuất báo 
 
 ## Mở web
 
-Tải mã nguồn về (nút **Code > Download ZIP**), giải nén rồi bấm đúp `index.html`. Không cần cài gì, không cần mạng. Nên dùng Chrome hoặc Edge.
+Mở https://yangyang-01288.github.io/bao-gia-tuan-giang/ (trang công khai, tự cập nhật khi nhánh `main` thay đổi).
+
+Muốn dùng không cần mạng: tải mã nguồn về (nút **Code > Download ZIP**), giải nén rồi bấm đúp `index.html`. Không cần cài gì. Nên dùng Chrome hoặc Edge.
 
 ## Dữ liệu nằm ở đâu
 
