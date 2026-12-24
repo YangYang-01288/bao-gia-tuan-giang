@@ -35,7 +35,7 @@ node tools/dong-goi.js    # gộp thành 1 file HTML trong dist/
 
 ## Thư viện
 
-pdfmake 0.2.23 (MIT), Liberation Serif và Be Vietnam Pro (SIL OFL 1.1).
+pdfmake 0.2.23 (MIT), Liberation Serif, Be Vietnam Pro và Saira Semi Condensed (SIL OFL 1.1).
 
 ## Chưa có
 
