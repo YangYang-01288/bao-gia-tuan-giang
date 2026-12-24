@@ -58,7 +58,7 @@
 
   function manChon() {
     return `<div class="dau-muc"><h1>Chọn sản phẩm cần báo giá</h1></div>${nutLoc()}
-      <div class="luoi">${dangLoc().map((s, i) => {
+      <div class="luoi anh-to">${dangLoc().map((s, i) => {
         const dem = nhap.dong.filter((d) => d.spId === s.id).length;
         return `<button type="button" class="the${dem ? " da-chon" : ""}" data-lam="them" data-id="${esc(s.id)}"><span class="anh">${anhSp(s, i)}${dem ? `<span class="so-chon">Đã chọn${dem > 1 ? ` ${dem} lần` : ""}</span>` : ""}</span><span class="ten">${esc(s.ten)}</span><span class="gia"><span${s.donGia == null ? ' class="phu"' : ""}>${giaChu(s)}</span></span></button>`;
       }).join("")}</div>

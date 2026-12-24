@@ -32,7 +32,7 @@ main:focus{outline:none}
 .dau-trang nav a:hover{border-bottom-color:var(--xanh-sang)}
 .dau-trang nav a[aria-current]{border-bottom-color:var(--vang);font-weight:600}
 
-.khung{display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:calc(100vh - 65px)}
+.khung{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:calc(100vh - 65px)}
 .khung.mot-cot{grid-template-columns:minmax(0,1fr)}
 main{padding:24px 32px 40px}
 .mot-cot main{max-width:1240px;width:100%;margin:0 auto}
@@ -55,6 +55,8 @@ main{padding:24px 32px 40px}
 .loc button[aria-pressed=true]{background:var(--xanh);color:#fff}
 
 .luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+/* Lập báo giá: ảnh to, màn hình rộng đến đâu cũng không quá 4 sản phẩm một hàng */
+.luoi.anh-to{grid-template-columns:repeat(auto-fill,minmax(max(270px,(100% - 60px)/4),1fr));gap:20px}
 .the{display:flex;flex-direction:column;padding:0;border:0;background:#fff;text-align:left;outline:1px solid var(--vien);width:100%}
 .the.da-chon{outline:3px solid var(--vang)}
 .the:focus-visible{outline:4px solid var(--xanh);outline-offset:3px}
@@ -63,6 +65,8 @@ main{padding:24px 32px 40px}
 .khong-anh{display:grid;place-items:center;width:100%;height:100%;color:var(--chu-phu);font-size:15px}
 .the .ten{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;margin:10px 12px 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .the .gia{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;margin-top:auto;padding:4px 12px 12px;font-size:16px;font-weight:600}
+.anh-to .ten{margin:12px 16px 0;font-size:16px}
+.anh-to .gia{padding:4px 16px 14px;font-size:17px}
 .the .gia .phu{font-weight:400;font-size:15px}
 .the .so-chon{position:absolute;right:0;bottom:0;padding:4px 10px;background:var(--vang);color:#14232C;font-size:14px;font-weight:600}
 .the-quan-ly{display:flex;flex-direction:column;outline:1px solid var(--vien)}
@@ -147,13 +151,13 @@ dialog::backdrop{background:rgba(20,35,44,.6)}
 #thong-bao div{background:#14232C;color:#fff;padding:12px 20px;border-radius:var(--bo);border:1px solid var(--vang);display:flex;gap:16px;align-items:center}
 #thong-bao button{border:0;background:none;color:#E3C88F;font-weight:600;min-height:32px;text-decoration:underline}
 
-@media(max-width:1100px){.khung{grid-template-columns:minmax(0,1fr) 380px}#gio{padding:0 24px}.ds-dong,.tong{margin:0 -24px;padding-left:24px;padding-right:24px}.hai-cot{gap:32px}}
+@media(max-width:1100px){.luoi.anh-to{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.khung{grid-template-columns:minmax(0,1fr) 380px}#gio{padding:0 24px}.ds-dong,.tong{margin:0 -24px;padding-left:24px;padding-right:24px}.hai-cot{gap:32px}}
 @media(max-width:900px){
   .khung,.ban-ve,.hai-cot{grid-template-columns:minmax(0,1fr)}
   #gio{position:static;height:auto;padding:0 16px}.ds-dong,.tong{margin:0 -16px;padding-left:16px;padding-right:16px}.gio-trong{padding-bottom:24px}
   main{padding:24px 16px}.dau-trang{padding:12px 16px 0;position:static}.dau-trang nav{gap:0 18px}.dau-trang nav a{min-height:44px}
   h1{font-size:24px}
-  .luoi{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .luoi,.luoi.anh-to{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anh-to .ten{margin:10px 12px 0;font-size:15px}.anh-to .gia{padding:4px 12px 12px;font-size:16px}
   
   .man-ve{height:55vh}
   .bang thead{display:none}.bang tr{display:block;padding:12px 0;border-bottom:1px solid var(--vien)}.bang td{display:block;border:0;padding:2px 0}.bang .so{text-align:left}
