@@ -394,6 +394,24 @@
   document.addEventListener("drop", (e) => { e.preventDefault(); $("[data-tha]")?.classList.remove("dang-keo"); if (e.target.closest?.("[data-tha],.man-ve")) nhanBanVe(e.dataTransfer.files[0]); });
   addEventListener("hashchange", () => { ve_(); scrollTo(0, 0); main.focus({ preventScroll: true }); });
 
+  // ---------- Tự lấy bản mới ----------
+  // GitHub Pages cho trình duyệt giữ file cũ 10 phút, nên hỏi thẳng máy chủ số phiên bản mới nhất
+  async function xemBanMoi() {
+    if (!location.protocol.startsWith("http")) return; // mở từ file tải về thì không có gì để so
+    try {
+      const { ban } = await (await fetch("phien-ban.json", { cache: "no-store" })).json();
+      if (!(ban > PHIEN_BAN)) return;
+      const taiLai = async () => { await fetch(location.href, { cache: "reload" }); location.reload(); };
+      // Mỗi phiên bản chỉ tự tải lại một lần, tránh lặp khi máy chủ chưa kịp cập nhật
+      const daThu = sessionStorage.getItem("banDaThu") === String(ban);
+      const dangLam = document.activeElement?.matches("input,select,textarea") || $("dialog[open]") || ve.url;
+      if (daThu || dangLam) return baoTin("Web vừa có bản mới.", "Tải bản mới", taiLai);
+      sessionStorage.setItem("banDaThu", ban);
+      await taiLai();
+    } catch { /* mất mạng: dùng tiếp bản đang có */ }
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) xemBanMoi(); });
+
   // ---------- Khởi động ----------
   (async () => {
     let cu = [];
@@ -404,6 +422,8 @@
     daLuu = cu[2] ?? [];
     nhap = cu[3] ?? baoGiaMoi();
     if (!nhap.dong.length) nhap.ngay = homNay();
+    $("#so-ban").textContent = "Bản " + PHIEN_BAN;
     ve_();
+    xemBanMoi();
   })();
 })();

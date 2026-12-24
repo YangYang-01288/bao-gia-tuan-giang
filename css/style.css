@@ -32,6 +32,7 @@ main:focus{outline:none}
 .dau-trang nav a:hover{border-bottom-color:var(--xanh-sang)}
 .dau-trang nav a[aria-current]{border-bottom-color:var(--vang);font-weight:600}
 
+.ban{margin-left:auto;color:#C8D3D8;font-size:14px}
 .khung{display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:calc(100vh - 65px)}
 .khung.mot-cot{grid-template-columns:minmax(0,1fr)}
 main{padding:24px 32px 40px}

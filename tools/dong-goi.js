@@ -8,7 +8,7 @@ const uri = (f) => `data:${KIEU[path.extname(f)]};base64,${fs.readFileSync(path.
 
 const css = doc("css/style.css").replace(/url\(\.\.\/([^)]+)\)/g, (_, f) => `url(${uri(f)})`);
 const js = (f) => doc(f).replace(/assets\/san-pham\/[\w-]+\.jpg/g, (a) => (fs.existsSync(path.join(goc, a)) ? uri(a) : "")).replace(/<\/script/gi, "<\\/script");
-const html = doc("index.html")
+const html = doc("index.html").replace(/\?v=\d+/g, "")
   .replace('<link rel="stylesheet" href="css/style.css">', () => `<style>${css}</style>`)
   .replace('src="assets/logo.png"', () => `src="${uri("assets/logo.png")}"`)
   .replace('<script src="js/cau-hinh.js"></script>', (s) => ["lib/pdfmake.min.js", "lib/font-pdf.js"].map((f) => `<script>${js(f)}</script>`).join("\n") + "\n" + s)

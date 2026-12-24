@@ -29,6 +29,7 @@ Cần Node.js 18 trở lên, không phải cài thêm gói nào.
 
 ```
 node --test               # kiểm thử phần tính tiền
+node tools/phien-ban.js   # tăng số phiên bản, chạy trước mỗi lần đẩy lên main
 node tools/dong-goi.js    # gộp thành 1 file HTML trong dist/
 ```
 
