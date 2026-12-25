@@ -1,5 +1,5 @@
 // Số phiên bản: chạy tools/phien-ban.js để tăng, không sửa tay
-const PHIEN_BAN = 16;
+const PHIEN_BAN = 17;
 // Dữ liệu khởi tạo, chỉ dùng ở lần mở đầu tiên. Sau đó sửa ngay trên web.
 const CUA_HANG_MAC_DINH = {
   ten: "DOANH NGHIỆP TƯ NHÂN TUẤN GIANG",

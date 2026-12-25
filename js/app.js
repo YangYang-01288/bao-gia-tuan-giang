@@ -87,7 +87,7 @@
     const gia = cua.map((s) => s.donGia).filter((x) => x != null), n = nhap.dong.filter((d) => laCua(sanPham.find((s) => s.id === d.spId))).reduce((t, d) => t + (T.docSo(d.soLuong) || 0), 0);
     return `<div class="the${n ? " da-chon" : ""}"><button type="button" class="nut-the" data-lam="mo-bo"><span class="anh">${anhSp({ anh: "assets/san-pham/cua-cuon.jpg" }, 0)}</span><span class="chan-the"><span class="ten">Cửa cuốn EUROBON, chọn mẫu cửa, mô tơ, lưu điện</span>${gia.length ? `<span class="gia"><small>từ</small>&nbsp;${tien(Math.min(...gia))}/m²</span>` : '<span class="chua-gia">Chưa nhập giá</span>'}${n ? '<span class="co-khac">Thêm bộ khác</span>' : `<span class="dau-them">${DAU_CONG}</span>`}</span></button>${n ? `<div class="bot-them chi-so"><output>${T.dinhDangLuong(n)} bộ</output></div>` : ""}</div>`;
   }
-  let bo = {}; // lựa chọn lần trước, để bộ sau cùng loại chỉ cần đổi kích thước
+  let bo = {}; // lựa chọn lần trước, để bộ sau cùng loại chỉ cần đổi kích thước. Không nhớ ray, trục: bộ nào cũng bắt đầu từ loại đã gồm
   const giaGon = (s) => (s.donGia == null ? "chưa có giá" : s.donGia.toLocaleString("vi-VN"));
   function moBo() {
     const chon = (ten, gt) => ((bo[ten] ?? "") === gt ? " checked" : "");
@@ -104,9 +104,9 @@
           ${hang.map((h) => { const ds = cuaCuon("mo-to").filter((s) => s.hang === h); return `<div class="hang-mo-to"><strong>${esc(h || "Loại khác")}</strong><div class="cac-vien">${ds.map((s) => vien("moTo", s.id, s.ma, giaGon(s))).join("")}</div></div>`; }).join("")}
           <p class="phu" data-gc-mt></p><div class="hang-mo-to" data-loai-mt hidden><strong>Ghi chú loại</strong><div class="cac-vien">${vien("loaiMt", "", "Không ghi")}${vien("loaiMt", "nhập khẩu", "Nhập khẩu")}${vien("loaiMt", "liên doanh", "Liên doanh")}</div></div></fieldset>
         <fieldset><legend>Lưu điện <small>đ/bộ</small></legend><div class="cac-vien">${vien("luuDien", "", "Không lấy")}${cuaCuon("luu-dien").map((s) => vien("luuDien", s.id, s.ma, giaGon(s))).join("")}</div><p class="phu" data-loi-ld></p></fieldset>
-        <details data-ray-truc open><summary>Ray và trục: đổi loại hoặc không lấy</summary>
+        <div class="ray-truc" data-ray-truc hidden><h3>Ray và trục</h3><p class="da-gom" data-da-gom></p><button type="button" class="nut" data-lam="doi-ray-truc" aria-expanded="false" aria-controls="chon-ray-truc"></button><div id="chon-ray-truc" hidden>
           <fieldset><legend>Ray <small>tính 2 lần chiều cao</small></legend><div class="cac-vien">${vien("ray", "", "U76, đã gồm")}${cuaCuon("ray").map((s) => vien("ray", s.id, s.ma, `+${giaGon(s)}/m`)).join("")}${vien("ray", "khong", "Không lấy ray", `−${tru}/m² cửa`)}</div></fieldset>
-          <fieldset><legend>Trục <small>tính theo chiều rộng</small></legend><div class="cac-vien">${vien("truc", "", "Ø114 dày 1,8 mm, đã gồm")}${cuaCuon("truc").map((s) => vien("truc", s.id, s.ma, `+${giaGon(s)}/m`)).join("")}${vien("truc", "khong", "Không lấy trục", `−${tru}/m² cửa`)}</div></fieldset><p class="phu" data-tru></p></details>
+          <fieldset><legend>Trục <small>tính theo chiều rộng</small></legend><div class="cac-vien">${vien("truc", "", "Ø114 dày 1,8 mm, đã gồm")}${cuaCuon("truc").map((s) => vien("truc", s.id, s.ma, `+${giaGon(s)}/m`)).join("")}${vien("truc", "khong", "Không lấy trục", `−${tru}/m² cửa`)}</div></fieldset><p class="phu" data-tru></p></div></div>
       </div></div>
       <div class="chan-bo"><span><span data-chua></span><strong data-tong-bo></strong></span><button class="nut chinh">Thêm vào báo giá</button></div></form>`;
     capNhatBo();
@@ -121,9 +121,11 @@
     if (cua) {
       // Đổi loại ray, trục thì bỏ phần "đã gồm" tương ứng trong ghi chú
       let ghiChu = cua.ghiChu || "";
+      const thay = nan ? [tim(f.ray) && tim(f.ray).ma.replace("Ray", "ray"), tim(f.truc) && "trục " + tim(f.truc).ma].filter(Boolean) : [];
       if (nan && f.ray) ghiChu = ghiChu.replace("ray U76, ", "");
       if (nan && f.truc) ghiChu = ghiChu.replace("trục Ø114 dày 1,8 mm, ", "");
       const bot = nan ? [f.ray === "khong" && "ray", f.truc === "khong" && "trục"].filter(Boolean) : [], giam = bot.length ? { donGia: Math.max(0, cua.donGia - TRU_RAY_TRUC).toLocaleString("vi-VN") } : {};
+      if (thay.length) ghiChu = `Dùng ${thay.join(", ")}. ${ghiChu}`.trim();
       if (bot.length) ghiChu = `Không gồm ${bot.join(" và ")}. ${ghiChu}`.trim();
       ds.push([cua, { ...(cua.donGia != null && giam), ten: cua.ten + (!nan && f.mau ? ", màu " + f.mau : ""), ghiChu, rong: chu(rong), cao: chu(cao), soLuong: chu(sl) }]);
       if (nan && tim(f.ray)) ds.push([tim(f.ray), { soLuong: chu(2 * cao * sl) }]);
@@ -135,7 +137,7 @@
   }
   function capNhatBo() {
     const b = dongBo(), { rong, cao, sl, cua, moTo, luuDien } = b;
-    bo = { cua: b.f.cua, moTo: b.f.moTo, loaiMt: b.f.loaiMt, luuDien: b.f.luuDien, ray: b.f.ray, truc: b.f.truc, mau: b.f.mau ?? bo.mau };
+    bo = { cua: b.f.cua, moTo: b.f.moTo, loaiMt: b.f.loaiMt, luuDien: b.f.luuDien, mau: b.f.mau ?? bo.mau };
     const dt = $("[data-dt-bo]", hopBo), qua = rong > 30 || cao > 30;
     dt.className = qua ? "loi" : "phu";
     dt.textContent = qua ? "Tính bằng mét, ví dụ 800 mm thì nhập 0,8." : rong > 0 && cao > 0 ? `${so(rong * cao, 3)} m² mỗi bộ${b.nan && rong * cao < cua.m2Tu ? `, dưới ${cua.m2Tu} m²: đơn giá cần tính lại ray, trục` : ""}` : "Gõ mét hoặc mm đều được, ví dụ 3,2 hoặc 3200.";
@@ -146,15 +148,26 @@
       if (mau.length) return capNhatBo();
     }
     $("[data-loai-mt]", hopBo).hidden = !moTo || moTo.ten.includes("nhập khẩu");
-    $("[data-ray-truc]", hopBo).hidden = cua?.loai === "tam";
+    $("[data-ray-truc]", hopBo).hidden = !cua;
+    const moRt = !$("#chon-ray-truc", hopBo).hidden, nutRt = $('[data-lam="doi-ray-truc"]', hopBo), gom = $("[data-da-gom]", hopBo);
+    nutRt.hidden = !b.nan; nutRt.textContent = moRt ? "Về loại đã gồm trong giá" : "Khách đổi hoặc không lấy ray, trục";
+    nutRt.setAttribute("aria-expanded", moRt);
+    gom.hidden = moRt; gom.textContent = b.nan ? "Đã gồm ray U76, trục Ø114 dày 1,8 mm" : "Đã gồm ray sắt U60, giá đỡ, khóa ngang";
+    // Ghi chú trong ô mẫu cửa đổi theo ray, trục đang chọn
+    hopBo.querySelectorAll(".dong-chon").forEach((x) => { const id = $("input", x).value, em = $("em", x); if (em) em.textContent = id === cua?.id ? b.ds[0][1].ghiChu : sanPham.find((s) => s.id === id).ghiChu; });
     $("[data-tru]", hopBo).textContent = b.nan && cua.donGia != null && b.ds[0][1].donGia ? `Đơn giá cửa còn ${b.ds[0][1].donGia} đ/m²${b.f.ray === "khong" && b.f.truc === "khong" ? ", bỏ cả hai trừ một lần" : ""}.` : "";
     const loiLd = $("[data-loi-ld]", hopBo), hong = luuDien?.kgDen && moTo?.kg > luuDien.kgDen;
     loiLd.className = hong ? "loi" : "phu"; loiLd.textContent = hong ? `Bộ này chỉ dùng cho mô tơ từ ${luuDien.kgDen} kg trở xuống.` : luuDien?.ghiChu || "";
-    $("[data-gc-mt]", hopBo).textContent = moTo?.ghiChu || "";
+    $("[data-gc-mt]", hopBo).textContent = moTo?.ghiChu ? `${moTo.hang ? moTo.hang + " " : ""}${moTo.ma}: ${moTo.ghiChu}` : "";
     const tong = b.coDu ? b.ds.reduce((t, [s, d]) => t + T.tinhDong(doiSo({ cachTinh: s.cachTinh, donGia: String(s.donGia ?? ""), ...d })).thanhTien, 0) : 0;
     const thieu = b.ds.filter(([s]) => s.donGia == null).map(([s]) => (s.loai === "mo-to" ? "mô tơ" : s.ma));
     $("[data-chua]", hopBo).textContent = !b.coDu ? "Nhập kích thước để tính tiền" : !cua ? "Chọn mẫu cửa" : thieu.length ? `Chưa gồm giá ${thieu.join(", ")}` : "Tiền hàng, chưa thuế";
     $("[data-tong-bo]", hopBo).textContent = b.coDu && cua ? tien(tong) : "";
+  }
+  // Đóng phần đổi ray, trục thì mọi phụ phí và khoản trừ cũng về không
+  function veRayTrucDaGom() {
+    for (const k of ["ray", "truc"]) $(`[name="${k}"][value=""]`, hopBo).checked = true;
+    $("#chon-ray-truc", hopBo).hidden = true;
   }
   function themBo() {
     const b = dongBo();
@@ -526,6 +539,11 @@
     },
     "xem-pdf": (b) => xemPdf(b),
     "mo-bo": () => moBo(),
+    "doi-ray-truc": () => {
+      const o1 = $("#chon-ray-truc", hopBo);
+      if (o1.hidden) o1.hidden = false; else veRayTrucDaGom();
+      capNhatBo(); $("[data-ray-truc]", hopBo).scrollIntoView({ block: "nearest" });
+    },
     "dong-hop": (b) => b.closest("dialog").close(),
     "sua-sp": (b) => moHopSp(b.dataset.id),
     "xoa-sp": () => {
@@ -565,7 +583,7 @@
       const sp = sanPham.find((s) => s.id === e.target.dataset.gia);
       if (sp) luuGia(sp, T.docTien(e.target.value));
     }
-    if (hopBo.contains(e.target)) { e.target.removeAttribute("aria-invalid"); return capNhatBo(); }
+    if (hopBo.contains(e.target)) { if (e.target.name === "cua") veRayTrucDaGom(); e.target.removeAttribute("aria-invalid"); return capNhatBo(); }
     const { o: khoa, i, bg, ve: v } = e.target.dataset;
     if (khoa === "ghiChu") { nhap.dong[i].ghiChu = e.target.value; e.target.nextElementSibling.hidden = !e.target.value; gianO(e.target); luuNhap(); }
     else if (khoa) { nhap.dong[i][khoa] = e.target.value; capNhatTien(); luuNhap(); }

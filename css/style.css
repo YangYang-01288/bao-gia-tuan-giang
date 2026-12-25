@@ -196,7 +196,9 @@ dialog::backdrop{background:rgba(20,35,44,.6)}
 .vien :focus-visible+span{outline:3px solid var(--vang-dam);outline-offset:2px}
 .hang-mo-to{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
 .hang-mo-to strong{font-size:15px}
-.than-bo details fieldset{margin-top:10px}
+.ray-truc h3{font:600 20px/1.3 var(--so);margin:0 0 6px}
+.da-gom{margin:0 0 10px;padding-left:12px;border-left:4px solid var(--vang);font-size:15px;line-height:1.5}
+.ray-truc fieldset{margin-top:14px} .ray-truc legend{font-size:18px}
 .chan-bo{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:var(--vang-nhat)}
 .chan-bo>span{font-size:15px;line-height:1.3}.chan-bo strong{display:block;font:600 30px/1.15 var(--so);white-space:nowrap}
 .the .gia small{font:400 15px/1 "Be Vietnam Pro",sans-serif}
