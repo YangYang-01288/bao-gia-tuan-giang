@@ -1,5 +1,5 @@
 // Số phiên bản: chạy tools/phien-ban.js để tăng, không sửa tay
-const PHIEN_BAN = 15;
+const PHIEN_BAN = 16;
 // Dữ liệu khởi tạo, chỉ dùng ở lần mở đầu tiên. Sau đó sửa ngay trên web.
 const CUA_HANG_MAC_DINH = {
   ten: "DOANH NGHIỆP TƯ NHÂN TUẤN GIANG",
@@ -56,6 +56,8 @@ SAN_PHAM_MAC_DINH.push(
   ...[["114-25", "Ø114 dày 2,5 mm mạ kẽm", 60000], ["141", "Ø141 dày 2,9 mm sơn chống rỉ", 250000], ["168", "Ø168 dày 3,96 mm sơn chống rỉ", 350000]]
     .map(([id, ma, donGia]) => ({ id: "truc-" + id, loai: "truc", ma, ten: "Phụ phí trục " + ma, cachTinh: "donvi", donVi: "m", donGia })),
 );
+// Khách không lấy ray hoặc không lấy trục: trừ vào đơn giá cửa nan, đ/m². Bỏ cả hai vẫn trừ một lần, chờ cửa hàng xác nhận
+const TRU_RAY_TRUC = 40000;
 for (const s of SAN_PHAM_MAC_DINH) if (s.loai) Object.assign(s, { nhom: "Cửa cuốn", anh: "" });
 // Những món có từ các bản trước. Món mặc định thêm sau này được tự bổ sung vào dữ liệu đã lưu trên máy
 const DA_NAP_BAN_DAU = ["cua-lua-100", "phu-kien-daishin", "vach-nhom-kinh", "cua-tu-dong", "cua-cuon", "cua-thuy-luc", "cong-nhom-duc"];

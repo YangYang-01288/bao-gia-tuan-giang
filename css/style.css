@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(20,35,44,.6)}
 .dong-chon b{font:600 20px/1 var(--so)}
 .dong-chon em{display:none;grid-column:2/-1;font-style:normal;font-size:14px;line-height:1.45;padding-bottom:4px}
 .dong-chon:has(:checked) em{display:block}
-#hop-bo [data-gc-mt],#hop-bo [data-loi-ld]{margin:6px 0 0}
+#hop-bo [data-gc-mt],#hop-bo [data-loi-ld],#hop-bo [data-tru]{margin:6px 0 0}
 #hop-bo [data-gc-mt]:empty,#hop-bo [data-loi-ld]:empty{display:none}
 .dong-chon input,.vien input{width:20px;height:20px;margin:0;accent-color:var(--xanh)}
 .dong-chon:has(:checked){background:var(--vang-nhat);box-shadow:inset 4px 0 0 var(--vang)}

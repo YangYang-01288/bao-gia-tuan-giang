@@ -93,7 +93,7 @@
     const chon = (ten, gt) => ((bo[ten] ?? "") === gt ? " checked" : "");
     const dong = (ten, s) => `<label class="dong-chon"><input type="radio" name="${ten}" value="${esc(s.id)}"${chon(ten, s.id)}><strong>${esc(s.ma)}</strong><span>${esc(s.moTa || "")}</span><b>${giaGon(s)}</b>${s.ghiChu ? `<em>${esc(s.ghiChu)}</em>` : ""}</label>`;
     const vien = (ten, gt, chu, gia = "") => `<label class="vien"><input type="radio" name="${ten}" value="${esc(gt)}"${chon(ten, gt)}><span>${esc(chu)}${gia ? `<small>${gia}</small>` : ""}</span></label>`;
-    const hang = [...new Set(cuaCuon("mo-to").map((s) => s.hang))];
+    const tru = TRU_RAY_TRUC.toLocaleString("vi-VN"), hang = [...new Set(cuaCuon("mo-to").map((s) => s.hang))];
     hopBo.innerHTML = `<form data-form="bo" novalidate><div class="dau-hop"><h2 id="tieu-de-bo">Chọn bộ cửa cuốn</h2><button type="button" class="nut-x" data-lam="dong-hop" aria-label="Đóng">${DAU_X}</button></div>
       <div class="than-bo"><div>
         <div class="co-bo">${[["rong", "Rộng (m)", ""], ["cao", "Cao (m)", ""], ["sl", "Số bộ", "1"]].map(([k, n, v]) => `<label class="o"><span>${n}</span><input name="${k}" value="${v}" inputmode="decimal" enterkeyhint="next" autocomplete="off"></label>`).join("")}</div><p class="phu" data-dt-bo aria-live="polite"></p>
@@ -104,12 +104,11 @@
           ${hang.map((h) => { const ds = cuaCuon("mo-to").filter((s) => s.hang === h); return `<div class="hang-mo-to"><strong>${esc(h || "Loại khác")}</strong><div class="cac-vien">${ds.map((s) => vien("moTo", s.id, s.ma, giaGon(s))).join("")}</div></div>`; }).join("")}
           <p class="phu" data-gc-mt></p><div class="hang-mo-to" data-loai-mt hidden><strong>Ghi chú loại</strong><div class="cac-vien">${vien("loaiMt", "", "Không ghi")}${vien("loaiMt", "nhập khẩu", "Nhập khẩu")}${vien("loaiMt", "liên doanh", "Liên doanh")}</div></div></fieldset>
         <fieldset><legend>Lưu điện <small>đ/bộ</small></legend><div class="cac-vien">${vien("luuDien", "", "Không lấy")}${cuaCuon("luu-dien").map((s) => vien("luuDien", s.id, s.ma, giaGon(s))).join("")}</div><p class="phu" data-loi-ld></p></fieldset>
-        <details data-ray-truc><summary>Đổi ray, trục (có phụ phí)</summary>
-          <fieldset><legend>Ray <small>tính 2 lần chiều cao</small></legend><div class="cac-vien">${vien("ray", "", "U76, đã gồm")}${cuaCuon("ray").map((s) => vien("ray", s.id, s.ma, `+${giaGon(s)}/m`)).join("")}</div></fieldset>
-          <fieldset><legend>Trục <small>tính theo chiều rộng</small></legend><div class="cac-vien">${vien("truc", "", "Ø114 dày 1,8 mm, đã gồm")}${cuaCuon("truc").map((s) => vien("truc", s.id, s.ma, `+${giaGon(s)}/m`)).join("")}</div></fieldset></details>
+        <details data-ray-truc open><summary>Ray và trục: đổi loại hoặc không lấy</summary>
+          <fieldset><legend>Ray <small>tính 2 lần chiều cao</small></legend><div class="cac-vien">${vien("ray", "", "U76, đã gồm")}${cuaCuon("ray").map((s) => vien("ray", s.id, s.ma, `+${giaGon(s)}/m`)).join("")}${vien("ray", "khong", "Không lấy ray", `−${tru}/m² cửa`)}</div></fieldset>
+          <fieldset><legend>Trục <small>tính theo chiều rộng</small></legend><div class="cac-vien">${vien("truc", "", "Ø114 dày 1,8 mm, đã gồm")}${cuaCuon("truc").map((s) => vien("truc", s.id, s.ma, `+${giaGon(s)}/m`)).join("")}${vien("truc", "khong", "Không lấy trục", `−${tru}/m² cửa`)}</div></fieldset><p class="phu" data-tru></p></details>
       </div></div>
       <div class="chan-bo"><span><span data-chua></span><strong data-tong-bo></strong></span><button class="nut chinh">Thêm vào báo giá</button></div></form>`;
-    if (bo.ray || bo.truc) $("details", hopBo).open = true;
     capNhatBo();
     hopBo.showModal();
     if (!laDt()) $('[name="rong"]', hopBo).focus();
@@ -124,9 +123,11 @@
       let ghiChu = cua.ghiChu || "";
       if (nan && f.ray) ghiChu = ghiChu.replace("ray U76, ", "");
       if (nan && f.truc) ghiChu = ghiChu.replace("trục Ø114 dày 1,8 mm, ", "");
-      ds.push([cua, { ten: cua.ten + (!nan && f.mau ? ", màu " + f.mau : ""), ghiChu, rong: chu(rong), cao: chu(cao), soLuong: chu(sl) }]);
-      if (nan && f.ray) ds.push([tim(f.ray), { soLuong: chu(2 * cao * sl) }]);
-      if (nan && f.truc) ds.push([tim(f.truc), { soLuong: chu(rong * sl) }]);
+      const bot = nan ? [f.ray === "khong" && "ray", f.truc === "khong" && "trục"].filter(Boolean) : [], giam = bot.length ? { donGia: Math.max(0, cua.donGia - TRU_RAY_TRUC).toLocaleString("vi-VN") } : {};
+      if (bot.length) ghiChu = `Không gồm ${bot.join(" và ")}. ${ghiChu}`.trim();
+      ds.push([cua, { ...(cua.donGia != null && giam), ten: cua.ten + (!nan && f.mau ? ", màu " + f.mau : ""), ghiChu, rong: chu(rong), cao: chu(cao), soLuong: chu(sl) }]);
+      if (nan && tim(f.ray)) ds.push([tim(f.ray), { soLuong: chu(2 * cao * sl) }]);
+      if (nan && tim(f.truc)) ds.push([tim(f.truc), { soLuong: chu(rong * sl) }]);
     }
     if (moTo) ds.push([moTo, { soLuong: chu(sl), ghiChu: [f.loaiMt && !moTo.ten.includes("nhập khẩu") ? `Loại ${f.loaiMt}.` : "", moTo.ghiChu].filter(Boolean).join(" ") }]);
     if (luuDien) ds.push([luuDien, { soLuong: chu(sl) }]);
@@ -146,6 +147,7 @@
     }
     $("[data-loai-mt]", hopBo).hidden = !moTo || moTo.ten.includes("nhập khẩu");
     $("[data-ray-truc]", hopBo).hidden = cua?.loai === "tam";
+    $("[data-tru]", hopBo).textContent = b.nan && cua.donGia != null && b.ds[0][1].donGia ? `Đơn giá cửa còn ${b.ds[0][1].donGia} đ/m²${b.f.ray === "khong" && b.f.truc === "khong" ? ", bỏ cả hai trừ một lần" : ""}.` : "";
     const loiLd = $("[data-loi-ld]", hopBo), hong = luuDien?.kgDen && moTo?.kg > luuDien.kgDen;
     loiLd.className = hong ? "loi" : "phu"; loiLd.textContent = hong ? `Bộ này chỉ dùng cho mô tơ từ ${luuDien.kgDen} kg trở xuống.` : luuDien?.ghiChu || "";
     $("[data-gc-mt]", hopBo).textContent = moTo?.ghiChu || "";
