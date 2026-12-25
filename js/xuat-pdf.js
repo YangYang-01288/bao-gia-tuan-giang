@@ -18,7 +18,7 @@ const XuatPdf = (() => {
     const than = bg.dong.map((d, i) => {
       const k = T.tinhDong(d), m2 = d.cachTinh === "m2";
       return [
-        o(String(i + 1), "center"), o(d.ten, "left"),
+        o(String(i + 1), "center"), d.ghiChu?.trim() ? { stack: [d.ten, { text: d.ghiChu.trim(), italics: true, fontSize: 9.5, color: "#444444", margin: [0, 2, 0, 0] }] } : o(d.ten, "left"),
         o(m2 ? T.dinhDangSo(d.rong) : "", "center"), o(m2 ? T.dinhDangSo(d.cao) : "", "center"),
         o(T.dinhDangLuong(d.soLuong) + (m2 ? "" : " " + d.donVi), "center"),
         o(m2 ? k.dienTich.toFixed(2) : "", "center"),
