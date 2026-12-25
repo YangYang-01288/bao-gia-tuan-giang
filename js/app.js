@@ -188,13 +188,15 @@
   }
 
   // ---------- Cột báo giá đang lập ----------
-  function o(nhan, khoa, giaTri, i, rong = "") {
-    return `<label class="o"${rong ? ` style="flex:${rong}"` : ""}><span>${nhan}</span><input name="${khoa}-${i}" data-o="${khoa}" data-i="${i}" value="${esc(giaTri)}" inputmode="${khoa === "donGia" ? "numeric" : "decimal"}" enterkeyhint="next" autocomplete="off" aria-describedby="phu-${i}"></label>`;
+  function o(nhan, khoa, giaTri, i) {
+    return `<label class="o"><span>${nhan}</span><input name="${khoa}-${i}" data-o="${khoa}" data-i="${i}" value="${esc(giaTri)}" inputmode="${khoa === "donGia" ? "numeric" : "decimal"}" enterkeyhint="next" autocomplete="off" aria-describedby="phu-${i}"></label>`;
   }
+  // Ô chờ: khoảng trống trên tường để lắp cửa, vẽ kèm hai đường kích thước cần đo
+  const O_CHO = '<svg class="o-cho" viewBox="0 0 240 150" aria-hidden="true"><path class="cho" d="M2 2h190v112H2z"/><path class="kich" d="M2 132h66M126 132h66M2 126v12M192 126v12M214 2v38M214 76v38M208 2h12M208 114h12"/><text x="97" y="137">Rộng</text><text x="214" y="63">Cao</text></svg>';
   // Khi chưa chọn gì: nhắc cách làm và cho mở nhanh 3 báo giá lưu gần nhất
   function gioTrong() {
     const gan = [...daLuu].sort((a, b) => b.ngay.localeCompare(a.ngay)).slice(0, 3);
-    return `<div class="gio-trong"><ol><li>Bấm vào ảnh sản phẩm để thêm vào đây.</li><li>Nhập rộng, cao và số lượng.</li><li>Xem lại rồi tải file PDF gửi khách.</li></ol>
+    return `<div class="gio-trong">${O_CHO}<h3>Chưa có sản phẩm nào</h3><ol><li>Bấm vào ảnh sản phẩm để thêm vào đây.</li><li>Nhập rộng, cao và số lượng.</li><li>Xem lại rồi tải file PDF gửi khách.</li></ol>
       ${gan.length ? `<h3>Mở lại báo giá đã lưu</h3>${gan.map((q) => `<button type="button" class="mo-lai" data-lam="mo-bg" data-id="${esc(q.id)}"><span>${esc(q.khach || q.dong[0].ten)}</span><span class="phu">${ngayVn(q.ngay)}</span><strong>${tien(tongCua(q))}</strong></button>`).join("")}` : ""}<button type="button" class="nut chinh ngan" data-lam="dong-gio">Chọn sản phẩm</button></div>`;
   }
   // Hình ô cửa vẽ đúng tỉ lệ rộng/cao đang nhập, để nhìn ra ngay khi gõ nhầm hai số
@@ -211,11 +213,11 @@
       <div class="gui"><label class="o khach"><span>Tên khách (nếu có)</span><input name="khach" data-bg="khach" value="${esc(nhap.khach)}" autocomplete="off"></label><label class="o"><span>Ngày báo giá</span><input type="date" name="ngay" data-bg="ngay" value="${esc(nhap.ngay)}" required></label></div>
       ${nhap.dong.map((d, i) => {
         const m2 = d.cachTinh === "m2", sp = sanPham.find((s) => s.id === d.spId);
-        return `<section class="dong" data-dong="${i}"><div class="ten-dong"><strong>${esc(d.ten)}</strong><button type="button" class="nut-x" data-lam="nhan-dong" data-i="${i}" aria-label="Nhân đôi ${esc(d.ten)}" title="Nhân đôi dòng">${DAU_CHEP}</button><button type="button" class="nut-x" data-lam="xoa-dong" data-i="${i}" aria-label="Xóa ${esc(d.ten)}" title="Xóa dòng">${DAU_X}</button></div>
+        return `<section class="dong" data-dong="${i}"><div class="hinh" aria-hidden="true"${m2 ? " data-hinh" : ""}>${m2 ? "" : sp?.anh || sp?.ma ? anhSp(sp) : ""}</div>
+        <div class="ten-dong"><strong>${esc(d.ten)}</strong><button type="button" class="nut-x" data-lam="nhan-dong" data-i="${i}" aria-label="Nhân đôi ${esc(d.ten)}" title="Nhân đôi dòng">${DAU_CHEP}</button><button type="button" class="nut-x" data-lam="xoa-dong" data-i="${i}" aria-label="Xóa ${esc(d.ten)}" title="Xóa dòng">${DAU_X}</button></div>
         <div class="ghi-chu"><textarea name="ghiChu-${i}" data-o="ghiChu" data-i="${i}" rows="1" maxlength="400" placeholder="Thêm ghi chú" aria-label="Ghi chú in dưới ${esc(d.ten)}">${esc(d.ghiChu)}</textarea><button type="button" class="nut-chu" data-lam="xoa-ghi-chu" data-i="${i}" aria-label="Xóa ghi chú của ${esc(d.ten)}"${d.ghiChu ? "" : " hidden"}>Xóa</button></div>
-        <div class="than-dong"><div class="hinh" aria-hidden="true"${m2 ? " data-hinh" : ""}>${m2 ? "" : sp?.anh || sp?.ma ? anhSp(sp) : ""}</div>
-        <div class="hang-o">${m2 ? o("Rộng (m)", "rong", d.rong, i, "1 1 60px") + o("Cao (m)", "cao", d.cao, i, "1 1 60px") : ""}${o(m2 ? "Số lượng" : `Số lượng (${esc(d.donVi)})`, "soLuong", d.soLuong, i, "1 1 60px")}${m2 ? '<i class="xuong-dong"></i>' : ""}${o(`Đơn giá (đ/${esc(d.donVi)})`, "donGia", d.donGia, i, m2 ? "0 1 128px" : "1 1 110px")}${m2 ? "" : '<i class="xuong-dong"></i>'}
-        <div class="ket-qua"><span class="phu" id="phu-${i}" data-phu></span><strong data-tien></strong></div></div></div></section>`;
+        <div class="so-do${m2 ? "" : " theo-bo"}">${m2 ? o("Rộng (m)", "rong", d.rong, i) + o("Cao (m)", "cao", d.cao, i) : ""}${o(m2 ? "Số lượng" : `Số lượng (${esc(d.donVi)})`, "soLuong", d.soLuong, i)}${o(`Đơn giá (đ/${esc(d.donVi)})`, "donGia", d.donGia, i)}</div>
+        <div class="ket-qua"><span class="phu" id="phu-${i}" data-phu></span><strong data-tien></strong></div></section>`;
       }).join("")}<button type="button" class="nut ngan them-khac" data-lam="dong-gio">Chọn thêm sản phẩm</button></div>
       <div class="tong"${rong ? " hidden" : ""}>
         <div><span>Cộng tiền hàng</span><span data-hang></span></div>
@@ -348,9 +350,15 @@
 
   // ---------- Màn hình: quản lý sản phẩm ----------
   const chuaGia = () => { const n = sanPham.filter((s) => s.donGia == null).length; return n ? `${n} sản phẩm chưa có giá.` : "Tất cả sản phẩm đã có giá."; };
+  // Xếp theo nhóm, giữ thứ tự nhóm của các nút lọc
+  function nhomHang() {
+    const ds = dangLoc(), ten = [...new Set([...NHOM_SAN_PHAM, ...ds.map((s) => s.nhom)])];
+    return ten.map((n) => [n, ds.filter((s) => s.nhom === n)]).filter(([, x]) => x.length);
+  }
+  const dongGia = (s, i) => `<li><span class="anh">${anhSp(s, i)}</span><span class="ten">${esc(s.ten)}</span><label class="o-gia"><input name="gia-${esc(s.id)}" data-gia="${esc(s.id)}" value="${s.donGia == null ? "" : s.donGia.toLocaleString("vi-VN")}" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="Chưa có giá" aria-label="Đơn giá ${esc(s.ten)}"><span>đ/${esc(s.donVi)}</span></label><button type="button" class="nut nhe" data-lam="sua-sp" data-id="${esc(s.id)}" aria-label="Sửa tên, ảnh ${esc(s.ten)}">${chuDaiNgan("Sửa tên, ảnh", "Sửa")}</button></li>`;
   function manSanPham() {
     return `<div class="dau-muc"><div><h1>Sản phẩm và đơn giá</h1><p class="phu"><span data-chua-gia>${chuaGia()}</span> ${chuDaiNgan("Gõ giá vào ô rồi nhấn Enter để sang sản phẩm tiếp theo.", "Gõ giá vào ô, web tự lưu.")}</p></div><button type="button" class="nut chinh" data-lam="sua-sp" data-id="">Thêm sản phẩm</button></div>${nutLoc()}
-      <ul class="bang-gia">${dangLoc().map((s, i) => `<li><span class="anh">${anhSp(s, i)}</span><span class="ten">${esc(s.ten)}<span class="phu">${esc(s.nhom)}</span></span><label class="o-gia"><input name="gia-${esc(s.id)}" data-gia="${esc(s.id)}" value="${s.donGia == null ? "" : s.donGia.toLocaleString("vi-VN")}" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="Chưa có giá" aria-label="Đơn giá ${esc(s.ten)}"><span>đ/${esc(s.donVi)}</span></label><button type="button" class="nut" data-lam="sua-sp" data-id="${esc(s.id)}" aria-label="Sửa tên, ảnh ${esc(s.ten)}">${chuDaiNgan("Sửa tên, ảnh", "Sửa")}</button></li>`).join("")}</ul>${sanPham.length ? "" : "<p>Chưa có sản phẩm nào. Bấm “Thêm sản phẩm” để bắt đầu.</p>"}`;
+      ${nhomHang().map(([ten, ds]) => `<section class="nhom-gia">${nhom === "Tất cả" ? `<h2>${esc(ten)}</h2>` : ""}<ul class="bang-gia">${ds.map(dongGia).join("")}</ul></section>`).join("")}${sanPham.length ? "" : "<p>Chưa có sản phẩm nào. Bấm “Thêm sản phẩm” để bắt đầu.</p>"}`;
   }
   async function luuGia(sp, gia) {
     sp.donGia = Number.isNaN(gia) ? null : gia;
@@ -406,7 +414,7 @@
         <form class="nhap-ve" data-form="ban-ve"><label class="o"><span>Sản phẩm</span><select name="sp" data-ve="sp">${ds.map((s) => `<option value="${esc(s.id)}"${s.id === ve.sp ? " selected" : ""}>${esc(s.ten)}</option>`).join("")}</select></label>
           <label class="o"><span>Đơn vị ghi trên bản vẽ</span><select name="donVi" data-ve="donVi">${["mm", "cm", "m"].map((d) => `<option${d === ve.donVi ? " selected" : ""}>${d}</option>`).join("")}</select></label>
           <div class="hang-o">${[["Rộng", "rong"], ["Cao", "cao"], ["Số lượng", "sl"]].map(([n, k]) => `<label class="o"><span>${n}</span><input name="${k}" data-ve="${k}" value="${esc(ve[k])}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div>
-          <div><span class="phu">Diện tích</span><div class="dien-tich" data-dt></div><span class="phu" data-dt-phu></span></div>
+          <div class="kq-ve"><div class="hinh" data-hinh-ve aria-hidden="true"></div><div><span class="phu">Diện tích</span><div class="dien-tich" data-dt></div><span class="phu" data-dt-phu></span></div></div>
           <button class="nut chinh">Thêm vào báo giá</button><a class="lien-ket" href="${laDt() ? "#bao-gia" : "#chon"}">Xem báo giá đang lập (<span data-dem>${nhap.dong.length}</span>)</a></form></div>`
         : `<div class="tha to" data-tha><span><strong>${chuDaiNgan("Thả ảnh hoặc file PDF bản vẽ vào đây", "Chụp hoặc chọn bản vẽ")}</strong><br><span class="phu">Bản vẽ chỉ mở trên máy này, không gửi đi đâu.</span></span>${chup}${chon}</div>`}`;
   }
@@ -419,6 +427,7 @@
     const o1 = $("[data-dt]", main);
     if (!o1) return;
     const k = kichThuocVe(), r = T.tinhDong({ cachTinh: "m2", donGia: 0, ...k });
+    $("[data-hinh-ve]", main).innerHTML = hinhO(k.rong, k.cao);
     o1.textContent = r.loi.length ? "–" : so(r.dienTich, 3) + " m²";
     $("[data-dt-phu]", main).textContent = r.loi.length ? "" : k.rong > 30 || k.cao > 30 ? "Kích thước lớn bất thường, kiểm tra lại đơn vị." : `${so(k.rong, 3)} m × ${so(k.cao, 3)} m × ${T.dinhDangLuong(k.soLuong)}`;
   }
