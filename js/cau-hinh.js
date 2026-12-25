@@ -1,5 +1,5 @@
 // Số phiên bản: chạy tools/phien-ban.js để tăng, không sửa tay
-const PHIEN_BAN = 13;
+const PHIEN_BAN = 14;
 // Dữ liệu khởi tạo, chỉ dùng ở lần mở đầu tiên. Sau đó sửa ngay trên web.
 const CUA_HANG_MAC_DINH = {
   ten: "DOANH NGHIỆP TƯ NHÂN TUẤN GIANG",
@@ -16,7 +16,7 @@ const CUA_HANG_MAC_DINH = {
 // Tin nhắn soạn sẵn khi bấm "Gửi cho khách" trên điện thoại
 const LOI_NHAN = "Cửa hàng Tuấn Giang xin gửi Quý khách bản báo giá. Trân trọng cảm ơn!";
 
-const NHOM_SAN_PHAM = ["Nhôm kính", "Cửa cuốn", "Cửa tự động", "Cửa thủy lực", "Nhôm đúc", "Phụ kiện"];
+const NHOM_SAN_PHAM = ["Nhôm kính", "Cửa cuốn", "Cửa tự động", "Cửa thủy lực", "Nhôm đúc", "Động cơ nhập khẩu", "Động cơ liên doanh", "Phụ kiện"];
 
 // Hai sản phẩm đầu lấy từ báo giá mẫu 15/12/2026. Các sản phẩm còn lại chờ bảng giá (donGia: null).
 // cachTinh: "m2" = rộng x cao x số lượng x đơn giá; "donvi" = số lượng x đơn giá.
